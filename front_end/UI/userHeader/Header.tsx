@@ -116,14 +116,10 @@ const Header = ({menuOpen, setMenuOpen,userData}:{menuOpen:boolean, setMenuOpen:
     },
   ];
 
-   console.log("userData",userData)
-  const isGuest = !userData;
   const isAdmin = userData?.role === "ADMIN";
    const pathname = usePathname();
  useEffect(() => {
-  console.log("isAdmin",isAdmin);
  const pathnameWithoutBase = isAdmin?pathname.split("/")[2]:pathname.split("/")[1];
- console.log(pathnameWithoutBase);
   const currentActiveId = pathnameWithoutBase||activeId;
   setActiveId(currentActiveId);
  }, [pathname,isAdmin]);

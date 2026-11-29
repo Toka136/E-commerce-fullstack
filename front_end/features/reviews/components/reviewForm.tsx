@@ -41,14 +41,14 @@ export default function ReviewForm({
   const isValid = rating >= 1 && rating <= 5
 
   return (
-    <div className="mt-8 w-full max-w-md rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-gray-900">
+    <div className="mt-8 w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+      <h2 className="font-serif text-2xl text-[#0F172A]">
         Write a Review
       </h2>
 
       {/* Rating */}
       <div className="mt-4">
-        <p className="text-xs font-medium tracking-wide text-gray-500">
+        <p className="text-xs font-semibold tracking-wide text-[#64748B]">
           RATING
         </p>
 
@@ -66,14 +66,14 @@ export default function ReviewForm({
                 onClick={() => setRating(starValue)}
                 onMouseEnter={() => setHoverRating(starValue)}
                 onMouseLeave={() => setHoverRating(0)}
-                className="p-0.5 transition-transform hover:scale-110"
+                className="cursor-pointer p-0.5 transition-transform hover:scale-110"
               >
                 <Star
                   size={22}
                   className={
                     filled
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "fill-transparent text-gray-300"
+                      ? "fill-amber-400 text-amber-400"
+                      : "fill-transparent text-[#CBD5E1]"
                   }
                 />
               </button>
@@ -86,7 +86,7 @@ export default function ReviewForm({
       <div className="mt-4">
         <label
           htmlFor="review-comment"
-          className="text-xs font-medium tracking-wide text-gray-500"
+          className="text-xs font-semibold tracking-wide text-[#64748B]"
         >
           YOUR REVIEW
         </label>
@@ -97,7 +97,7 @@ export default function ReviewForm({
           onChange={(e) => setReview(e.target.value)}
           placeholder="Share your thoughts on this book..."
           rows={4}
-          className="mt-2 w-full resize-none rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="mt-2 w-full resize-none rounded-xl border border-[#E2E8F0] bg-[#F7FBFE]/60 p-3 text-sm text-[#0F172A] placeholder:text-[#64748B]/60 focus:border-[#0B66D0] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B66D0]/20"
         />
       </div>
 
@@ -106,7 +106,7 @@ export default function ReviewForm({
         type="button"
         onClick={handleSubmit}
         disabled={!isValid || isPending}
-        className="mt-4 w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-4 w-full cursor-pointer rounded-md bg-[#0B66D0] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0953A8] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isPending ? "Submitting..." : "Submit Review"}
       </button>
@@ -118,7 +118,7 @@ export default function ReviewForm({
       )}
 
       {isSuccess && (
-        <p className="mt-2 text-xs text-green-600">
+        <p className="mt-2 text-xs text-emerald-600">
           Thanks for your review!
         </p>
       )}

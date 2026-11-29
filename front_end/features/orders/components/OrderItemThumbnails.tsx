@@ -12,7 +12,6 @@ export function Thumbnail({ item }: { item: OrderItem }) {
   const src = item.imageAtPurchase;
 
   if (!src ) {
-      console.log("src", src);
 
     return (
       <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-md bg-surface-container text-on-surface-variant">

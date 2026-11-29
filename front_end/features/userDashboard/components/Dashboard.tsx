@@ -6,9 +6,9 @@ import { getBooksA } from "../api/getBooks";
 import { getCategoriesA } from "@/features/categories/api/getCategories";
 
 export default async function Dashboard({ pageSize, currentPage, searchText, category }: gteBooksParams & { category?: string }) {
-  const [data, categories] = await Promise.all([
+  const [data, categoriesResponse] = await Promise.all([
     getBooksA({ pageSize, currentPage, searchText, category } as gteBooksParams),
-    getCategoriesA(),
+    getCategoriesA({pageSize:"5",currentPage:"1"}),
   ]);
 
   if (!data) return null;
@@ -17,7 +17,7 @@ export default async function Dashboard({ pageSize, currentPage, searchText, cat
   return (
     <main className="mx-auto max-w-container-max bg-[#F7FBFE] px-4 md:px-8">
       <Hero  />
-      <WeeklyFeatures books={books} categories={categories.data} />
+      <WeeklyFeatures books={books} categories={categoriesResponse.data.categories} />
       {/* <RecentlyAdded books={books} totalCount={totalCount} /> */}
     </main>
   );

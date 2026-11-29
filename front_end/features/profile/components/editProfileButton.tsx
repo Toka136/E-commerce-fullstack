@@ -6,7 +6,6 @@ import { Pencil } from "lucide-react";
 import { userProfile } from "../types/profile";
 import EditProfileModal from "./editProfileModal";
 
-
 export default function EditProfileButton({ user }: { user: userProfile }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -16,7 +15,7 @@ export default function EditProfileButton({ user }: { user: userProfile }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 text-sm font-medium text-primary hover:opacity-80"
+        className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary transition hover:underline"
       >
         <Pencil className="h-3.5 w-3.5" />
         Edit Profile

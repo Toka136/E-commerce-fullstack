@@ -10,7 +10,6 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const {data:user,isLoading}=useAuthAdmin()
-  console.log("user",user)
   if( user?.data.role!=="ADMIN" && !isLoading )
      router.push("/")
   return <>

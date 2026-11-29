@@ -13,7 +13,6 @@ type EditReviewFormProps = {
     reviewText: string;
 }
 export const EditReviewForm = ({ review, handleEdit, isEditing, isDeleting, handleCancelEdit, reviewText, rating, setRating, setReviewText}: EditReviewFormProps) => {
-  console.log("review",review);
     return (
         /* ================= EDIT FORM ================= */
           <div className="mt-4">
@@ -51,14 +50,14 @@ export const EditReviewForm = ({ review, handleEdit, isEditing, isDeleting, hand
             {/* Review */}
             <div className="mt-3">
               <label
-                htmlFor={`review-${review._id}`}
+                htmlFor={`review-${review.id}`}
                 className="mb-2 block text-[13px] font-medium text-gray-700"
               >
                 Your review
               </label>
 
               <textarea
-                id={`review-${review._id}`}
+                id={`review-${review.id}`}
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
                 rows={4}
@@ -80,7 +79,7 @@ export const EditReviewForm = ({ review, handleEdit, isEditing, isDeleting, hand
 
               <button
                 type="button"
-                onClick={() => handleEdit({reviewId: review._id,  rating, review: reviewText })}
+                onClick={() => handleEdit({reviewId: review.id,  rating, review: reviewText })}
                 disabled={!reviewText.trim() || isEditing}
                 className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[12px] font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
               >

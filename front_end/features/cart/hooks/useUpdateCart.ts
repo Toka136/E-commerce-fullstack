@@ -24,7 +24,6 @@ export const useUpdateCartMutation = () => {
       // onOpen()
     },
     onError: (err) => {
-      console.log(err);
-    },
+      toast.error("Failed to add product to cart");},
   });
 };

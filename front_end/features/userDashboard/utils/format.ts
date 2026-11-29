@@ -1,15 +1,8 @@
 import { BookDetails } from "../types/book";
 
-const ASSET_BASE_URL =
-  "http://localhost:4000/api/Uploads" ;
 
-export function getCoverImageUrl(coverImage: string): string {
-    console.log("coverImage",coverImage)
-  if (!coverImage) return "/placeholder-book.png";
-  if (coverImage.startsWith("http")) return coverImage;
-  console.log("ASSET_BASE_URL",`${ASSET_BASE_URL}/${coverImage}`)
-  return `${ASSET_BASE_URL}/${coverImage}`;
-}
+
+
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-US", {

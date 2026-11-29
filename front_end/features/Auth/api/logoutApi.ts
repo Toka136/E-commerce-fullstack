@@ -1,6 +1,6 @@
 export const Logout = async () => {
   const res = await fetch(
-    "http://localhost:4000/api/auth/logout",
+    `${process.env.NEXT_PUBLIC_API_URL}auth/logout`,
     {
       method: "POST",
       credentials: "include",

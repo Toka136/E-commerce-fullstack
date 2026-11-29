@@ -8,7 +8,7 @@ import { Category } from "@/features/categories/types/categories";
 export default function CategoryTabs({ categories }: { categories: Category[] }) {
   const searchParams = useSearchParams();
   const updateQuery = useUpdateQuery();
-  const active = searchParams.get("category"); // null = all
+  const active = searchParams.get("category"); 
 
   const tabs = [
     { id: "all", name: "All books", slug: null as string | null },

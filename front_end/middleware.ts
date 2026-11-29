@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BaseUrl } from "./constant/api";
 
 function isTokenExpired(token: string) {
   try {
@@ -66,7 +65,7 @@ export default async function middleware(request: NextRequest) {
 
   try {
     const refreshResponse = await fetch(
-      `${BaseUrl}auth/refreshToken`,
+      `${process.env.NEXT_PUBLIC_API_URL}auth/refreshToken`,
       {
         method: "POST",
         headers: {

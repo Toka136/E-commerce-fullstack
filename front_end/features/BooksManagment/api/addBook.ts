@@ -2,7 +2,6 @@ import { api } from "@/axios/api"
 import { addBookT } from "../types/Books"
 
 export const AddBook=async(data:addBookT)=>{
-    console.log("data from api",data)
     const formData=new FormData()
     formData.append("title",data.title)
     formData.append("author",data.author)

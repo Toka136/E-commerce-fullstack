@@ -34,5 +34,5 @@ export interface CouponResponse<T> {
   data: T;
 }
 
-export type CouponsResponse = CouponResponse<Coupon[]>;
+export type CouponsResponse = CouponResponse<{coupons: Coupon[],currentPage:number,totalCount:number,totalPages:number}>;
 export type SingleCouponResponse = CouponResponse<Coupon>;

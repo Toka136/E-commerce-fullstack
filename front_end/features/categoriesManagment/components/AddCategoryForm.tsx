@@ -1,8 +1,7 @@
 import { useFormik } from "formik";
 import { addCategorySchema } from "../schema/addCategorySchema";
-import { addCategoryT } from "../types/categories";
 import { UseAddCategory } from "../hook/useAddCategory";
-import { AddCategoryReq } from "@/features/categories/types/categories";
+import { AddCategoryReq } from "../types/categories";
 
 export const AddCategoryForm = ({ handleClose }: { handleClose: () => void }) => {
     const { mutateAsync: AddCategory, isPending } = UseAddCategory()
@@ -12,7 +11,6 @@ export const AddCategoryForm = ({ handleClose }: { handleClose: () => void }) =>
             await AddCategory(data)
             handleClose()
         } catch (error) {
-            console.log(error)
         }
     }
 

@@ -1,29 +1,26 @@
-
-import { Plus, Filter, ChevronDown, ArrowUpDown, AlertTriangle, RefreshCw,} from "lucide-react";
-import { AddBookModal } from "@/features/BooksManagment/components/addBookModal";
+import { Filter, ChevronDown, ArrowUpDown, AlertTriangle } from "lucide-react";
 import { BooksTable } from "@/features/BooksManagment/components/booksTable";
-import { EditBookModal } from "@/features/BooksManagment/components/editBookModal";
-import { bookResponseT } from "@/features/BooksManagment/types/Books";
-import DeleteBookModal from "@/features/BooksManagment/components/DeleteBook";
 import { gteBooksParams } from "@/features/userDashboard/types/books";
 import { getBooksA } from "@/features/userDashboard/api/getBooks";
 import { getCategoriesA } from "@/features/categories/api/getCategories";
 import { AddBookParent } from "@/features/BooksManagment/components/addBookParent";
 import { connection } from "next/server";
+import { AdminSort } from "@/features/BooksManagment/components/adminFilterBar";
+import CategoriesFilter from "@/features/booksStore/components/categoriesFilter";
+import { Suspense } from "react";
+
 interface StorePageProps {
-  // Next.js (app router, v15+) passes searchParams as a Promise on the
-  // server. If you're on an older version, drop the `await` below and
-  // type this as a plain object instead.
+ 
   searchParams: Promise<gteBooksParams>;
 }
-export default async function InventoryPage({ searchParams }: StorePageProps) {
 
-       await connection();
+export default async function InventoryPage({ searchParams }: StorePageProps) {
+  await connection();
 
   const params = await searchParams;
 
   const { data: result } = await getBooksA({
-    pageSize: params.pageSize ?? 4,
+    pageSize: params.pageSize ?? "4",
     currentPage: params.currentPage,
     searchText: params.searchText,
     category: params.category,
@@ -31,46 +28,34 @@ export default async function InventoryPage({ searchParams }: StorePageProps) {
     maxPrice: params.maxPrice,
     sort: params.sort,
   });
-     console.log("result book",result)
-     const {data:categories}=await getCategoriesA()
+  const { data: categoriesResponse } = await getCategoriesA({
+    pageSize: "100",
+    currentPage: "1",
+  });
+
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f8f9ff] p-8 space-y-6 min-h-screen">
-      {/* Hero / action row */}
-      <section className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="space-y-1">
-          <h3 className="text-2xl font-bold text-[#0b1c30]">Book Catalog</h3>
-          <p className="text-on-surface-variant">
-            Showing 1,284 books in your global inventory
-          </p>
-        </div>
-        <AddBookParent categories={categories} />
-      </section>
-
-      {/* Filters bar */}
-      <div className="bg-white/70 backdrop-blur-md border border-white/30 p-4 rounded-2xl flex flex-wrap items-center gap-4">
-        <button className="flex items-center gap-2 px-4 py-2 bg-[#d3e4fe]/50 rounded-full text-on-surface-variant  border border-outline-variant/30">
-          <Filter className="w-4 h-4" />
-          <span className="text-sm font-semibold">All Genres</span>
-          <ChevronDown className="w-4 h-4" />
-        </button>
-
-        <button className="flex items-center gap-2 px-4 py-2 bg-[#d3e4fe]/50 rounded-full text-on-surface-variant  border border-outline-variant/30">
-          <ArrowUpDown className="w-4 h-4" />
-          <span className="text-sm font-semibold">Sort by Title</span>
-          <ChevronDown className="w-4 h-4" />
-        </button>
-
-        <button className="flex items-center gap-2 px-4 py-2 bg-[#d3e4fe]/50 rounded-full text-on-surface-variant  border border-outline-variant/30">
-          <AlertTriangle className="w-4 h-4" />
-          <span className="text-sm font-semibold">Low Stock Only</span>
-        </button>
-
-      
+    <div className="min-h-screen flex-1 overflow-y-auto bg-[#F7FBFE]">
+      <div className="mx-auto max-w-container-max space-y-6 px-4 py-8 md:px-8">
+        {/* Hero / action row */}
+        <section className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <div className="space-y-1">
+            <h1 className="font-serif text-3xl text-[#0F172A] md:text-4xl">
+              Book Catalog
+            </h1>
+            <p className="text-sm text-[#64748B]">
+              Showing 1,284 books in your global inventory
+            </p>
+          </div>
+          <AddBookParent categories={categoriesResponse.categories} />
+        </section>
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
+       <CategoriesFilter categories={categoriesResponse.categories}/>
+       <AdminSort />
+       </div>
+        <Suspense fallback={null}>
+        <BooksTable result={result} categories={categoriesResponse.categories} />
+        </Suspense>
       </div>
-
-    <BooksTable  result={result} categories={categories}   />
-
-      
     </div>
   );
 }

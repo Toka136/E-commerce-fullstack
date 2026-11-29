@@ -7,7 +7,6 @@ export const useAddToWishlist=()=>{
     return useMutation({
         mutationFn:(productId:string)=>addToWishlist(productId),
         onSuccess:async () =>{
-            console.log("added to wishlist")
             await  queryClient.invalidateQueries({
                 queryKey: ["wishlist"],
               });

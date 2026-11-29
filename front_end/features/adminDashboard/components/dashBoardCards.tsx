@@ -12,10 +12,11 @@ export default function DashboardCards({ data }: { data: DashboardCardsData }) {
     })}`;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 w-full mb-6">
+    <div className="mb-6 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
       {inventoryStats && (
         <StatCard
           icon={Layers}
+          iconClassName="bg-[#0B66D0]/10 text-[#0B66D0]"
           label="Catalog Inventory"
           value={inventoryStats.totalInventory.toLocaleString("en-US")}
           growthPercentage={inventoryStats.growthPercentage}
@@ -31,7 +32,7 @@ export default function DashboardCards({ data }: { data: DashboardCardsData }) {
       {revenueStats && (
         <StatCard
           icon={DollarSign}
-          iconClassName="bg-secondary/10 text-secondary"
+          iconClassName="bg-[#0953A8]/10 text-[#0953A8]"
           label="Gross Revenue"
           value={formatCurrency(revenueStats.grossRevenue)}
           growthPercentage={revenueStats.growthPercentage}

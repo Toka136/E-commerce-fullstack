@@ -16,7 +16,6 @@ export const usePayOrder = () => {
 
     onSuccess: (response) => {
       const payment = response.data;
-      console.log("payment", payment);
 
       if (payment.paymentUrl) {
         window.location.href = payment.paymentUrl;

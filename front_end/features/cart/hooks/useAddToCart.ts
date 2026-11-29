@@ -30,7 +30,6 @@ export const useAddToCartMutation = () => {
     },
 
     onError: (err) => {
-      console.log(err);
       toast.error("Failed to add product to cart");
     },
   });

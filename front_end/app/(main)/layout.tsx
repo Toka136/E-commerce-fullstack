@@ -20,7 +20,6 @@ export default async function MainLayout({
     }
   
 
- console.log("data",userData)
   return (
     
     <MainLayoutClient userData={userData?.data}>

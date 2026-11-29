@@ -8,7 +8,6 @@ export const useDeleteFromWishlist=()=>{
         mutationFn:(productId:string)=>deleteFromWishlist(productId),
         onSuccess:async()=>{
            await queryClient.invalidateQueries({ queryKey: ["wishlist"] })
-            console.log("removed from wishlist")
              useWishlistStore.getState().setCount(useWishlistStore.getState().count-1)
         },
         onError:()=>{}

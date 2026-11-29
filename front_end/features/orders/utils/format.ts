@@ -11,10 +11,6 @@ export function formatOrderDate(isoDate: string) {
     year: "numeric",
   });
 }
-
-// Base path where uploaded book images are served from.
-const IMAGE_BASE_URL =  "http://localhost:4000/api/Uploads";
-
 export function getItemImageUrl(image?: string) {
   return image ?? undefined;
 }

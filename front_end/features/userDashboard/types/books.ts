@@ -29,12 +29,14 @@ export interface getBooksResponse{
 
 }
 export type SortOption="price-asc"|"price-desc"|"newest"|"oldest"
-export interface gteBooksParams{
-    pageSize?:number,
-    currentPage?:number,
-    searchText?:string,
-    category?:string,
-    minPrice?:number,
-    maxPrice?:number
-   sort?:SortOption
+export interface gteBooksParams {
+  [key: string]: string | string[] | undefined;
+
+  currentPage?: string;
+  pageSize?: string;
+  searchText?: string;
+  category?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  sort?: string;
 }

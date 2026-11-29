@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useAddToCartMutation } from "../hooks/useAddToCart";
 import { useCartStore } from "../store/cart-store"
 
@@ -12,7 +13,7 @@ export const useChangeQuantity=()=>{
    //  updateQuantity(id,quantity)
       }
       catch(err){
-         console.log(err)
+        toast.error("Failed to add product to cart");
       
       }
    }

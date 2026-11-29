@@ -7,7 +7,7 @@ import Link from "next/link";
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams?: Record<string, string | string[] | undefined>;
 }
 
 export default function CustomPagination({
@@ -25,45 +25,50 @@ export default function CustomPagination({
   };
 
   return (
-    <div className="flex justify-center mt-8">
-    <Pagination
-      count={totalPages}
-      page={currentPage}
-      shape="rounded"
-      renderItem={(item) => (
-        <PaginationItem
-          component={Link}
-          href={createPageURL(item.page)}
-          slots={{ previous: ChevronLeft, next: ChevronRight }}
-          {...item}
-          sx={{
-            minWidth: 36,
-            height: 36,
-            borderRadius: "9999px",
-            fontWeight: 600,
-            fontSize: "0.875rem",
-            color: "#475569",
-            backgroundColor:
-              item.type === "page" || item.type === "previous" || item.type === "next"
-                ? "#EEF2FF"
-                : "transparent",
-            "&:hover": {
-              backgroundColor: "#E0E7FF",
-            },
-            "&.Mui-selected": {
-              backgroundColor: "#4F46E5",
-              color: "#fff",
+    <div className="mt-8 flex justify-center">
+      <Pagination
+        count={totalPages}
+        page={currentPage}
+        shape="rounded"
+        renderItem={(item) => (
+          <PaginationItem
+            component={Link}
+            href={createPageURL(item.page)}
+            slots={{ previous: ChevronLeft, next: ChevronRight }}
+            {...item}
+            sx={{
+              minWidth: 36,
+              height: 36,
+              borderRadius: "9999px",
+              fontWeight: 600,
+              fontSize: "0.875rem",
+              color: "#64748B",
+              border: "1px solid #E2E8F0",
+              backgroundColor:
+                item.type === "page" || item.type === "previous" || item.type === "next"
+                  ? "#F7FBFE"
+                  : "transparent",
               "&:hover": {
-                backgroundColor: "#4F46E5",
+                backgroundColor: "#0B66D0",
+                borderColor: "#0B66D0",
+                color: "#ffffff",
               },
-            },
-            "&.Mui-disabled": {
-              opacity: 0.4,
-            },
-          }}
-        />
-      )}
-    />
+              "&.Mui-selected": {
+                backgroundColor: "#0B66D0",
+                borderColor: "#0B66D0",
+                color: "#ffffff",
+                "&:hover": {
+                  backgroundColor: "#0953A8",
+                  borderColor: "#0953A8",
+                },
+              },
+              "&.Mui-disabled": {
+                opacity: 0.4,
+              },
+            }}
+          />
+        )}
+      />
     </div>
   );
 }

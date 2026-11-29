@@ -6,78 +6,100 @@ import { Order, OrderStatus } from "@/features/orders/types/orders"
 import { formatOrderDate, getOrderNumber } from "@/features/orders/utils/format"
 import { formatPrice } from "@/features/userDashboard/utils/format"
 
+const COLUMNS = [
+    { label: "Order", className: "" },
+    { label: "Items", className: "" },
+    { label: "Total", className: "" },
+    { label: "Payment", className: "" },
+    { label: "Status", className: "" },
+    { label: "Actions", className: "text-right" },
+]
+
+const OrderRow = ({ order }: { order: Order }) => {
+    const itemsCount = order.orderItems.length
+    const orderNumber = getOrderNumber(order.id)
+
+    return (
+        <tr className="transition-colors hover:bg-[#F7FBFE]">
+            <td className="px-6 py-4">
+                <p className="font-semibold leading-tight text-[#0F172A]">
+                    Order #{orderNumber}
+                </p>
+                <p className="mt-0.5 text-sm text-[#64748B]">
+                    {formatOrderDate(order.createdAt)}
+                </p>
+            </td>
+            <td className="px-6 py-4 text-sm text-[#64748B]">
+                {itemsCount} {itemsCount === 1 ? "item" : "items"}
+            </td>
+            <td className="px-6 py-4 text-sm font-bold text-[#0B66D0]">
+                ${formatPrice(order.totalPrice)}
+            </td>
+            <td className="px-6 py-4 text-sm text-[#64748B]">
+                <span className="font-medium uppercase text-[#0F172A]">
+                    {order.paymentMethod}
+                </span>
+                <span className="mx-1.5">·</span>
+                <span className="capitalize">{order.paymentStatus}</span>
+            </td>
+            <td className="px-6 py-4">
+                <OrderStatusSelect
+                    orderId={order.id}
+                    status={order.orderStatus.toLowerCase() as OrderStatus}
+                />
+            </td>
+            <td className="px-6 py-4 text-right">
+                <Link
+                    href={`/admin/orders/${order.id}`}
+                    aria-label={`View details of order ${orderNumber}`}
+                    className="inline-flex rounded-lg p-2 text-primary transition-all hover:bg-primary/10"
+                >
+                    <Eye className="h-5 w-5" />
+                </Link>
+            </td>
+        </tr>
+    )
+}
+
 export const AdminOrdersTable = ({ orders }: { orders: Order[] }) => {
     return (
-        <div className="bg-white rounded-2xl shadow-[0px_4px_20px_rgba(0,0,0,0.04)] overflow-scroll">
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-surface-container-low/50">
-                    <tr>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20">
-                            Order
-                        </th>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20">
-                            Items
-                        </th>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20">
-                            Total
-                        </th>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20">
-                            Payment
-                        </th>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20">
-                            Status
-                        </th>
-                        <th className="px-6 py-4 text-sm font-semibold text-on-surface-variant border-b border-outline-variant/20 text-right">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/10">
-                    {orders.map((order) => (
-                        <tr
-                            key={order.id}
-                            className="hover:bg-surface-container-low/30 transition-colors group"
-                        >
-                            <td className="px-6 py-4">
-                                <p className="text-[#0b1c30] leading-tight font-medium">
-                                    Order #{getOrderNumber(order.id)}
-                                </p>
-                                <p className="text-sm text-on-surface-variant">
-                                    {formatOrderDate(order.createdAt)}
-                                </p>
-                            </td>
-                            <td className="px-6 py-4 text-sm text-on-surface-variant">
-                                {order.orderItems.length}{" "}
-                                {order.orderItems.length === 1 ? "item" : "items"}
-                            </td>
-                            <td className="px-6 py-4 font-semibold text-[#0b1c30]">
-                                ${formatPrice(order.totalPrice)}
-                            </td>
-                            <td className="px-6 py-4 text-sm text-on-surface-variant">
-                                <span className="uppercase">{order.paymentMethod}</span>
-                                <span className="mx-1">·</span>
-                                <span className="capitalize">{order.paymentStatus}</span>
-                            </td>
-                            <td className="px-6 py-4">
-                                <OrderStatusSelect orderId={order.id} status={order.orderStatus.toLocaleLowerCase()as OrderStatus} />
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                                <Link
-                                    href={`/admin/orders/${order.id}`}
-                                    title="View Details"
-                                    className="inline-flex p-2 text-primary hover:bg-primary/10 rounded-lg transition-all"
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
+            <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                    <thead className="bg-[#F7FBFE]">
+                        <tr>
+                            {COLUMNS.map(({ label, className }) => (
+                                <th
+                                    key={label}
+                                    className={`border-b border-[#E2E8F0] px-6 py-4 text-xs font-semibold uppercase tracking-wide text-[#64748B] ${className}`}
                                 >
-                                    <Eye className="w-5 h-5" />
-                                </Link>
-                            </td>
+                                    {label}
+                                </th>
+                            ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0]">
+                        {orders.length === 0 ? (
+                            <tr>
+                                <td
+                                    colSpan={COLUMNS.length}
+                                    className="px-6 py-10 text-center text-sm text-[#64748B]"
+                                >
+                                    No orders found.
+                                </td>
+                            </tr>
+                        ) : (
+                            orders.map((order) => (
+                                <OrderRow key={order.id} order={order} />
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
 
-            <div className="px-6 py-4 flex items-center justify-between border-t border-outline-variant/20">
-                <p className="text-sm text-on-surface-variant">
-                    Showing {orders.length} of {orders.length} orders
+            <div className="border-t border-[#E2E8F0] bg-[#F7FBFE]/50 px-6 py-4">
+                <p className="text-sm text-[#64748B]">
+                    {orders.length} {orders.length === 1 ? "order" : "orders"}
                 </p>
             </div>
         </div>

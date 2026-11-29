@@ -16,7 +16,6 @@ export const useMoveToCart=()=>{
         queryKey: ["cart"],
       });
 
-      console.log("added to cart");
     },
         onError:()=>{}
     })

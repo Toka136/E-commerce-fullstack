@@ -93,7 +93,12 @@ export interface Order {
 export interface OrdersResponse {
   status: string;
   message: string;
-  data: Order[];
+  data: {
+    orders: Order[],
+    totalCount: number,
+    totalPages: number,
+    currentPage: number
+  };
 }
 export interface OrderResponse {
   status: string;

@@ -4,15 +4,11 @@ import { Category, editCategoryT } from "../types/categories";
 import { UseEditCategory } from "../hook/useEditCategory";
 
 export const EditCategoryForm = ({ category, handleClose }: { category: Category; handleClose: () => void }) => {
-    const { mutateAsync: EditCategory, isPending } = UseEditCategory()
+    const { mutateAsync: EditCategory, isPending, error } = UseEditCategory()
 
     const handleEditCategory = async (data: editCategoryT) => {
-        try {
-            await EditCategory({ slug: category.slug, data })
+        await EditCategory({ slug: category.slug, data })
             handleClose()
-        } catch (error) {
-            console.log(error)
-        }
     }
 
     const categoryFormik = useFormik<editCategoryT>(
@@ -32,8 +28,11 @@ export const EditCategoryForm = ({ category, handleClose }: { category: Category
         categoryFormik.resetForm()
         handleClose()
     }
-
-    return <form onSubmit={categoryFormik.handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+    if(error){
+        return <div>{error.message}</div>
+       }
+    return(
+     <form onSubmit={categoryFormik.handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
         <div className="space-y-1">
             <label className="text-sm font-semibold text-on-surface-variant">
                 Category Name
@@ -82,4 +81,5 @@ export const EditCategoryForm = ({ category, handleClose }: { category: Category
             </button>
         </footer>
     </form>
+    )
 }

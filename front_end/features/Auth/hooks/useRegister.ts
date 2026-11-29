@@ -13,15 +13,11 @@ export const useRegister = () => {
     mutationFn: (data: registerInputT) => Register(data),
 
     onSuccess: (res) => {
-      console.log("res", res);
       toast.success("User Created Successfully");
-      setTimeout(() => router.push("/login"), 2000);
     },
 
     onError: (err) => {
       if (err instanceof AxiosError) {
-        console.log("STATUS:", err.response?.status);
-        console.log("DATA:", err.response?.data);
         toast.error(err.response?.data?.message ?? err.message);
       } else {
         toast.error("Something went wrong");

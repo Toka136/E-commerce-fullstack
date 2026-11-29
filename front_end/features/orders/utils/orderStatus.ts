@@ -6,12 +6,12 @@ export const ORDER_STATUS_CONFIG: Record<
   { label: string; className: string; icon: typeof Clock }> = {
    pending: {
     label: "Pending",
-    className: "bg-surface-container text-on-surface-variant",
+    className: "bg-surface-container text-filter",
     icon: Clock,
   },
   processing: {
     label: "Processing",
-    className: "bg-surface-container text-on-surface-variant",
+    className: "bg-surface-container text-filter",
     icon: Loader2,
   },
   shipped: {

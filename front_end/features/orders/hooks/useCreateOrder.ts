@@ -8,7 +8,6 @@ export const useCreateOrder=()=>{
     return useMutation({
         mutationFn:({data,idempotencyKey}:{data:CreateOrderParams,idempotencyKey:string})=>createOrder(data,idempotencyKey),
          onSuccess: (response) => {
-           console.log("responseOrderOnline", response);
 
              const orderId = response.data.id;
             if(response?.data?.paymentMethod.toLowerCase()==="online")

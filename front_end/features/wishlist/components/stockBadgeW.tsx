@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 
 export function StockBadgeW({ tone, label }: { tone: "in" | "low" | "out"; label: string }) {
   const styles = {
-    in: "text-indigo-600",
+    in: "text-[#009022]",
     low: "text-amber-600",
     out: "text-red-500",
   }[tone];

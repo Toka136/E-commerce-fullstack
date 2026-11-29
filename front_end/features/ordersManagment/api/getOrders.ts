@@ -1,18 +1,15 @@
 import { apiServer } from "@/axios/apiServer"
-import { OrdersResponse } from "@/features/orders/types/orders"
+import { OrdersResponse, OrderStatus } from "@/features/orders/types/orders"
 import { AxiosError } from "axios"
 
-export const getOrders = async (): Promise<OrdersResponse> => {
-  try {
-    const res = await apiServer.get("order/getOrders")
+export const getOrders = async ({pageSize,currentPage,status}:{pageSize?:string,currentPage?:string,status:OrderStatus|"All"}): Promise<OrdersResponse> => {
+    const res = await apiServer.get("order/getOrders",{
+      params:{
+        pageSize:pageSize??4,
+        currentPage:currentPage??1,
+        status:status==="All"?"":status.toLocaleUpperCase()
+      }
+    })
     return res.data
-  } catch (error) {
-    const err=error as AxiosError
-    if (err instanceof AxiosError) {
-      console.log("STATUS:", err.response?.status);
-      console.log("DATA:", err.response?.data);
-      console.log("MESSAGE:", err.response?.data);
-    }
-    throw error
-  }
+  
 }

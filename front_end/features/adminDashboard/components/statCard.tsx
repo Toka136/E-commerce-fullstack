@@ -20,13 +20,13 @@ const FOOTER_TONE_CLASSES: Record<
   NonNullable<StatCardFooter["tone"]>,
   string
 > = {
-  default: "bg-surface-container-low text-on-surface-variant",
-  error: "bg-error-container text-on-error-container",
+  default: "bg-[#F7FBFE] text-[#64748B] border border-[#E2E8F0]",
+  error: "bg-red-50 text-red-700 border border-red-200",
 };
 
 export default function StatCard({
   icon: Icon,
-  iconClassName = "bg-primary/10 text-primary",
+  iconClassName = "bg-[#0B66D0]/10 text-[#0B66D0]",
   label,
   value,
   growthPercentage,
@@ -38,7 +38,7 @@ export default function StatCard({
   const showGrowth = growthPercentage !== 0;
 
   return (
-    <div className="flex w-full md:w-[80%] flex-col gap-4 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm">
+    <div className="flex w-full flex-col gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm md:w-[80%]">
       <span
         className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconClassName}`}
       >
@@ -46,19 +46,19 @@ export default function StatCard({
       </span>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
           {label}
         </p>
 
         <div className="mt-1 flex items-center gap-2">
-          <span className="text-2xl font-bold text-on-surface">
+          <span className="text-2xl font-bold text-[#0F172A]">
             {value}
           </span>
 
           {showGrowth && (
             <span
               className={`flex items-center gap-0.5 text-xs font-semibold ${
-                isPositiveTrend ? "text-primary" : "text-error"
+                isPositiveTrend ? "text-primary" : "text-red-600"
               }`}
             >
               <TrendIcon className="h-3.5 w-3.5" />
@@ -71,12 +71,12 @@ export default function StatCard({
       </div>
 
       <div
-        className={`flex items-center w-full md:w-[40%] justify-between rounded-lg px-3 py-2 text-xs font-medium ${
+        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium md:w-[40%] ${
           FOOTER_TONE_CLASSES[footer.tone ?? "default"]
         }`}
       >
         <span>{footer.label}</span>
-        <span className="font-semibold">{footer.value}</span>
+        <span className="font-semibold text-[#0F172A]">{footer.value}</span>
       </div>
     </div>
   );

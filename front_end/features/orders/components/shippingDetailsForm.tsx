@@ -1,19 +1,17 @@
 "use client";
 
-import { Truck, ChevronDown } from "lucide-react";
+import { Truck } from "lucide-react";
 import { FormikProps } from "formik";
 import { ShippingFormValues } from "../types/orders";
 
-
-
 const inputClass =
-  "w-full rounded-md border border-outline-variant/40 bg-surface-container-low px-3 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30 transition";
+  "w-full rounded-xl border border-[#E2E8F0] bg-[#F7FBFE]/60 px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B]/60 focus:border-[#0B66D0] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B66D0]/20 transition";
 
 const labelClass =
-  "mb-1.5 block text-xs font-medium text-on-surface";
+  "mb-1.5 block text-xs font-semibold text-[#0F172A]";
 
 const errorClass =
-  "mt-1 text-xs text-error";
+  "mt-1 text-xs text-red-500";
 
 export default function ShippingDetailsForm({
   formik,
@@ -26,7 +24,7 @@ export default function ShippingDetailsForm({
     );
 
     return `${inputClass} ${
-      hasError ? "border-error focus:border-error focus:ring-error/20" : ""
+      hasError ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : ""
     }`;
   };
 
@@ -34,18 +32,16 @@ export default function ShippingDetailsForm({
     <section>
       {/* Section Header */}
       <div className="mb-3 flex items-center gap-2">
-        <Truck className="h-4 w-4 text-primary" />
+        <Truck className="h-4 w-4 text-[#0B66D0]" />
 
-        <h2 className="text-base font-semibold text-on-surface">
+        <h2 className="font-serif text-2xl text-[#0F172A]">
           Shipping Details
         </h2>
       </div>
 
       {/* Form Container */}
-      <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low/40 p-4">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4">
-
-
           {/* Address Line 1 */}
           <div>
             <label
@@ -81,7 +77,7 @@ export default function ShippingDetailsForm({
               className={labelClass}
             >
               Address Line 2{" "}
-              <span className="font-normal text-outline">
+              <span className="font-normal text-[#64748B]">
                 (Optional)
               </span>
             </label>
@@ -204,17 +200,16 @@ export default function ShippingDetailsForm({
               </label>
 
               <div className="relative">
-               
-                 <input
-                id="country"
-                name="country"
-                type="text"
-                placeholder="10001"
-                value={formik.values.country}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                className={getInputClass("country")}
-              />
+                <input
+                  id="country"
+                  name="country"
+                  type="text"
+                  placeholder="Egypt"
+                  value={formik.values.country}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={getInputClass("country")}
+                />
               </div>
 
               {formik.touched.country &&
@@ -253,7 +248,6 @@ export default function ShippingDetailsForm({
                 </p>
               )}
           </div>
-
         </div>
       </div>
     </section>

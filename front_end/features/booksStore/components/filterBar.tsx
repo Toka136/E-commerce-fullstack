@@ -6,14 +6,9 @@ import { useUpdateQuery } from "../hooks/useUpdateQuery";
 import { SortOption } from "@/features/userDashboard/types/books";
 import SortDropdown from "./SortDropdown";
 
-interface FilterSortBarProps {
-  // Wire this up to whatever filter panel/drawer you build next
-  // (price range, rating, stock, etc). Those filters should follow the
-  // same pattern: read from searchParams, write via useUpdateQuery.
-  onOpenFilters?: () => void;
-}
 
-export default function FilterSortBar({ onOpenFilters }: FilterSortBarProps) {
+
+export default function FilterSortBar() {
   const searchParams = useSearchParams();
   const updateQuery = useUpdateQuery();
   const sort = (searchParams.get("sort") as SortOption) ?? "Newest";

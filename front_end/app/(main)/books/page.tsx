@@ -21,7 +21,7 @@ export default async function StorePage({ searchParams }: StorePageProps) {
   
 
   const { data } = await getBooksA({
-    pageSize:  params.pageSize??2,
+    pageSize:  params.pageSize??"3",
     currentPage: params.currentPage,
     searchText: params.searchText,
     category: params.category,
@@ -30,7 +30,7 @@ export default async function StorePage({ searchParams }: StorePageProps) {
     sort:  params.sort
   });
 
-  const {data:categories}=await getCategoriesA()
+  const {data:categoriesResponse}=await getCategoriesA({pageSize:"100",currentPage:"1"})
   let isGuest=false
  
   
@@ -44,7 +44,7 @@ export default async function StorePage({ searchParams }: StorePageProps) {
 
         <Suspense fallback={<div className="h-10 mb-4" />}>
           <div className="mb-4 w-[90%] mx-auto mt-8">
-            <CategoryTabs categories={[{id:"All",name:"All",slug:"All",description:"All"},...categories]} />
+            <CategoryTabs categories={[{id:"All",name:"All",slug:"All",description:"All"},...categoriesResponse.categories]} />
           </div>
         </Suspense>
 
@@ -64,7 +64,7 @@ export default async function StorePage({ searchParams }: StorePageProps) {
         )}
 
         <Suspense fallback={null}>
-          <Pagination totalPages={data.totalPage} currentPage={data.currentPage} />
+          <Pagination totalPages={data.totalPage} currentPage={data.currentPage} searchParams={params} />
         </Suspense>
       </main>
 

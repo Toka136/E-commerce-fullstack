@@ -1,8 +1,7 @@
-import { BaseUrl } from "@/constant/api";
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: BaseUrl,
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: true,
 });
 
@@ -20,7 +19,7 @@ api.interceptors.response.use(
 
       try {
         await axios.post(
-          `${BaseUrl}auth/refreshToken`,
+          `${process.env.NEXT_PUBLIC_API_URL}auth/refreshToken`,
           {},
           { withCredentials: true }
         );

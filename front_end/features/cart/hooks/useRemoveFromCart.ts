@@ -18,7 +18,7 @@ export const useRemoveFromCartMutation = () => {
       }
     },
     onError: (err) => {
-      console.log(err);
+      toast.error("Failed to remove product from cart");
     },
   });
 };

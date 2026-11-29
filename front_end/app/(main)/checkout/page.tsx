@@ -7,7 +7,6 @@ export default async function CheckoutPage() {
     getCartServer(),
     getAddressesApi(),
   ]);
-   console.log("cartResult",cartResult)
   if (cartResult.status === "rejected") {
     throw new Error("Failed to load checkout data");
   }

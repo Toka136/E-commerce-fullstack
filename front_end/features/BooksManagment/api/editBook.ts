@@ -2,7 +2,6 @@ import { api } from "@/axios/api"
 import { editBookT } from "../types/Books"
 
 export const EditBook=async(data:editBookT)=>{
-    console.log("data from api",data)
     const formData=new FormData()
     formData.append("id",data.id),
     data.title&&formData.append("title",data.title)
@@ -13,8 +12,6 @@ export const EditBook=async(data:editBookT)=>{
     data.pages&&formData.append("pages",data.pages.toString())
     data.coverImage&&formData.append("coverImage",data.coverImage)
     data.stock&&formData.append("stock",data.stock.toString())
-    console.log("dataregform",formData)
     const res=await api.patch("books/updateBook",formData)
-   console.log("res edit",res)
     return res.data
 }
