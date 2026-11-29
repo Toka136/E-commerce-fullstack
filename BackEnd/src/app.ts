@@ -54,7 +54,7 @@ app.use("/api/password",resetPassword)
 app.use("/api/coupon",couponRoutes)
 app.use("/api/payment",paymentRoutes)
 app.use("/api/webhooks/fawaterak", webhooksRouter);
-app.use("/api/Uploads/", express.static(path.join(__dirname, "Uploads")));
+// app.use("/api/Uploads/", express.static(path.join(__dirname, "Uploads")));
 app.use((req, res) => {
   
   res.status(404).json({
