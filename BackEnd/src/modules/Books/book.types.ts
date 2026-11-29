@@ -1,13 +1,14 @@
 import { ObjectId } from "mongodb"
+import { Prisma } from "../../generated/prisma/client";
 
 export interface bookI{
     title:string,
     author:string,
-    price:number,
+    price:Prisma.Decimal ,
     description:string,
     coverImage:string,
     stock:number,
-    _id?:ObjectId,
+    id?:string,
     pages:number,
     imagePublicId?:string
 }
@@ -16,7 +17,7 @@ export interface addBookBodyI extends bookI{
     
 }
 export interface insertBookI extends bookI{
-    category:ObjectId,
+     categoryId: string;
 
     
 }
@@ -24,11 +25,11 @@ export interface editBookI{
     title?:string,
     author?:string,
     slug?:string,
-    price?:number,
+    price?:Prisma.Decimal,
     description?:string,
     coverImage?:string,
     stock?:number,
-    _id:string,
+    id:string,
     pages?:number
 }
 export interface queryI{

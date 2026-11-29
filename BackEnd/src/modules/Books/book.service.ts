@@ -5,16 +5,25 @@ import { deleteBook, findBookById, findBookByName, findBooks, getBooksCount, ins
 import { editBookI, bookI, queryI, addBookBodyI, insertBookI } from "./book.types";
 import fs from "fs"
 import path from "path";
-import { getCategory } from "../categories/Category.repo";
-import { getBookReviews } from "../reviews/review.repo";
+import { getCategory } from "../Categories/Category.repo";
+import { getBookReviews } from "../Reviews/review.repo";
 import redis from "../../config/redis";
 import invalidateCache from "../../utils/invalidateCache";
 import cloudinary from "../../config/cloudinaryconfig";
 import { uploadToCloudinary } from "../../utils/uploadToCloudinary";
+import { Prisma } from "../../generated/prisma/client";
 export const addBook_S = async (
   body: addBookBodyI,
   file?: Express.Multer.File
 ) => {
+  if (!file) {
+    throw new appError(
+      "Book Cover Image Is Required",
+      400,
+      responseStatus.FAILED
+    );
+  }
+
   const {
     title,
     author,
@@ -48,27 +57,25 @@ export const addBook_S = async (
   const newBook: insertBookI = {
     title,
     author,
-    category: bookCategory._id,
-    price,
+    categoryId: bookCategory.id,
+    price: new Prisma.Decimal(price),
     description,
-    stock,
+    stock: Number(stock),
     coverImage: "",
-    pages,
+    pages: Number(pages),
     imagePublicId: "",
   };
 
   let uploadedImage;
 
   try {
-    if (file) {
-      uploadedImage = await uploadToCloudinary(
-        file.buffer,
-        "books"
-      );
+    uploadedImage = await uploadToCloudinary(
+      file.buffer,
+      "books"
+    );
 
-      newBook.coverImage = uploadedImage.secure_url;
-      newBook.imagePublicId = uploadedImage.public_id;
-    }
+    newBook.coverImage = uploadedImage.secure_url;
+    newBook.imagePublicId = uploadedImage.public_id;
 
     const result = await insertBook(newBook);
 
@@ -85,11 +92,12 @@ export const addBook_S = async (
     throw error;
   }
 };
+
 export const editBook_S = async (
   body: editBookI,
   file?: Express.Multer.File
 ) => {
-  const book = await findBookById(body._id);
+  const book = await findBookById(body.id);
 
   if (!book) {
     throw new appError(
@@ -99,7 +107,7 @@ export const editBook_S = async (
     );
   }
 
-  let bookCategory = book.category;
+  let bookCategory = book.categoryId;
 
   if (body.slug) {
     const category = await getCategory(body.slug);
@@ -112,18 +120,32 @@ export const editBook_S = async (
       );
     }
 
-    bookCategory = category._id;
+    bookCategory = category.id;
+  }
+
+  if (!file && !book.coverImage) {
+    throw new appError(
+      "Book Cover Image Is Required",
+      400,
+      responseStatus.FAILED
+    );
   }
 
   const newBook: insertBookI = {
     title: book.title,
     author: body.author ?? book.author,
-    category: bookCategory,
-    price: body.price ?? book.price,
+    categoryId: bookCategory,
+    price: body.price != null
+      ? new Prisma.Decimal(body.price)
+      : book.price,
     description: body.description ?? book.description,
-    stock: body.stock ?? book.stock,
+    stock: body.stock != null
+      ? Number(body.stock)
+      : book.stock,
     coverImage: book.coverImage,
-    pages: body.pages ?? book.pages,
+    pages: body.pages != null
+      ? Number(body.pages)
+      : book.pages,
     imagePublicId: book.imagePublicId ?? "",
   };
 
@@ -131,7 +153,6 @@ export const editBook_S = async (
 
   try {
     if (file) {
-      // Upload the new image first
       uploadedImage = await uploadToCloudinary(
         file.buffer,
         "books"
@@ -141,30 +162,22 @@ export const editBook_S = async (
       newBook.imagePublicId = uploadedImage.public_id;
     }
 
-    // Update DB
     const result = await updateBook(
       newBook,
-      body._id
+      body.id
     );
 
-    // DB update succeeded → delete old Cloudinary image
-    if (
-      file &&
-      book.imagePublicId
-    ) {
+    if (file && book.imagePublicId) {
       await cloudinary.uploader.destroy(
         book.imagePublicId
       );
     }
 
     await invalidateCache("books:list:");
-    await invalidateCache(`book:${body._id}`);
+    await invalidateCache(`book:${body.id}`);
 
     return result;
-
   } catch (error) {
-
-   
     if (uploadedImage?.public_id) {
       await cloudinary.uploader.destroy(
         uploadedImage.public_id
@@ -174,6 +187,7 @@ export const editBook_S = async (
     throw error;
   }
 };
+
 export const deleteBook_S = async (id: string) => {
   const book = await findBookById(id);
 
@@ -198,75 +212,82 @@ export const deleteBook_S = async (id: string) => {
   await invalidateCache("books:list:");
   await invalidateCache(`book:${id}`);
 };
-export const getBook_S=async(id:string)=>{
-    const cachKey=`book:${id}`
-    const cachedBook=await redis.get(cachKey)
-    if(cachedBook){
-        return (cachedBook);
-    }
-    const book=await findBookById(id)
-    if(!book){
-        throw new appError("Book Not Found",400,responseStatus.FAILED)
-    }
-    const bookReviews=await getBookReviews(id)
-    await redis.set(
-    cachKey,
-    JSON.stringify({ book, bookReviews }),
-    {
-        ex: 300
-    }
-);
-    return {
-        book,
-        bookReviews
-    }
-}
+export const getBook_S = async (id: string) => {
+  const cachKey = `book:${id}`;
+  const cachedBook = await redis.get(cachKey);
+
+  if (cachedBook) {
+    return typeof cachedBook === "string"
+      ? JSON.parse(cachedBook)
+      : cachedBook;
+  }
+
+  const book = await findBookById(id);
+
+  if (!book) {
+    throw new appError("Book Not Found", 400, responseStatus.FAILED);
+  }
+
+  const bookReviews = await getBookReviews(id);
+
+  const data = { book, bookReviews };
+
+  await redis.set(cachKey, JSON.stringify(data), { ex: 300 });
+
+  return data;
+};
+
 export const getBooks_S=async(query:queryI)=>{
- const pageSize=query.pageSize?parseInt(String(query.pageSize)):10
+ const pageSize=query.pageSize?parseInt(String(query.pageSize)):4
     const currentPage=query.currentPage?parseInt(String(query.currentPage)):1
     const skip=(pageSize*(currentPage-1))
-     const filter: any = {};
+     const filter: Prisma.BookWhereInput = {};
     if (query.searchText) {
         const searchText = query.searchText;
-        filter.$or = [{title:{$regex:searchText,$options:"i"}},{author:{$regex:searchText,$options:"i"}},{description:{$regex:searchText,$options:"i"}}]
+        filter.OR = [{title:{contains:searchText,mode:"insensitive"}},{author:{contains:searchText,mode:"insensitive"}},{description:{contains:searchText,mode:"insensitive"}}]
     }
     if(query.category){
         const category=await getCategory(query.category)
         if(!category){
             throw new appError("Category Not Found",400,responseStatus.FAILED)
         }
-        filter.category=category._id
+        filter.categoryId=category.id
     }
     if(query.minPrice||query.maxPrice){
         filter.price={}
         if(query.minPrice){
-        filter.price.$gte= Number(query.minPrice);
+        filter.price.gte= Number(query.minPrice);
     }
         if(query.maxPrice){
-        filter.price.$lte= Number(query.maxPrice);
+        filter.price.lte= Number(query.maxPrice);
     }
     }
     
-    let sort={}
-    switch (query.sort) {
+let sort: Prisma.BookOrderByWithRelationInput[] = [];
+
+switch (query.sort) {
   case "price-asc":
-    sort = { price: 1, _id: 1 };
+    sort = [{ price: "asc" }, { id: "asc" }];
     break;
 
   case "price-desc":
-    sort = { price: -1, _id: -1 };
+    sort = [{ price: "desc" }, { id: "desc" }];
     break;
 
   case "newest":
-    sort = { createdAt: -1, _id: -1 };
+    sort = [{ createdAt: "desc" }, { id: "desc" }];
     break;
 
   case "oldest":
-    sort = { createdAt: 1, _id: 1 };
+    sort = [{ createdAt: "asc" }, { id: "asc" }];
+    break;
+    
+  case "title-asc":
+    sort = [{ title: "asc" }, { id: "asc" }];
     break;
 
   default:
-    sort = { createdAt: -1, _id: -1 };
+    sort = [{ createdAt: "desc" }, { id: "desc" }];
 }
     query.pageSize=pageSize
    const cacheKey =
@@ -283,7 +304,9 @@ export const getBooks_S=async(query:queryI)=>{
 
 
 if (cached) {
-    return (cached);
+    return typeof cached === "string"
+      ? JSON.parse(cached)
+      : cached;
 }
     const resultData=await findBooks(query,skip,filter ,sort)
     const totalCount=await getBooksCount(filter)
