@@ -23,14 +23,14 @@ export const C_login=async(req:Request,res:Response,next:NextFunction)=>{
         const user=await S_login(req.body)
         res.cookie("accessToken",user.accessToken,{
             httpOnly: true,
-            secure: false, 
-            sameSite: "strict",
+            secure: true,
+            sameSite: "none",
             maxAge: 7 * 24 * 60 * 60 * 1000 
         })
         res.cookie("refreshToken",user.refreshToken,{
-            httpOnly: true,
-            secure: false, 
-            sameSite: "strict",
+             httpOnly: true,
+            secure: true,
+            sameSite: "none",
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
         res.status(200).json({
@@ -59,14 +59,14 @@ export const C_login=async(req:Request,res:Response,next:NextFunction)=>{
             const user=await S_refreshToken(req.cookies.refreshToken)
             res.cookie("accessToken",user.accessToken,{
                 httpOnly: true,
-                secure: false, 
-                sameSite: "strict",
+                secure: true,
+                sameSite: "none",
                 maxAge: 1 * 24 * 60 * 60 * 1000 
             })
             res.cookie("refreshToken",user.refreshToken,{
                 httpOnly: true,
-                secure: false, 
-                sameSite: "strict",
+                secure: true,
+                sameSite: "none",
                 maxAge: 7 * 24 * 60 * 60 * 1000
             })
             res.status(200).json({
