@@ -1,6 +1,6 @@
 import slugify  from "slugify";
 import { addCategory, deleteCategory, getCategories, getCategory, updateCategory } from "./Category.repo"
-import { categoryI } from "./Category.types"
+import { categoryI, categoryQueryI } from "./Category.types"
 import { responseStatus } from "../../utils/responseStatus";
 import appError from "../../utils/errorClass";
 import { getBooksbyCategory } from "../Books/book.repo";
@@ -26,8 +26,15 @@ export const getCategoryS=async(slug:string)=>{
     }
     return category
 }
-export const getCategoriesS=async()=>{
-    return getCategories()
+export const getCategoriesS=async(query:categoryQueryI)=>{
+     const pageSize=query.pageSize?parseInt(query.pageSize):4
+    const currentPage=query.currentPage?parseInt(query.currentPage):1
+     const skip=(Math.max(currentPage, 1) - 1) * pageSize
+    const response=await getCategories(skip,pageSize)
+    return {
+        ...response,
+        currentPage
+    }
 }
 export const deleteCategoryS=async(id:string)=>{
     const products=await getBooksbyCategory(id)

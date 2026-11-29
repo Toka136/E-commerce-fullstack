@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import { verifyWebhookHash } from "./utils/verifyWebhookHash";
 import { failedWebHookS, paidWebHookS } from "./fawaterak.service";
+import { verifyFailedWebhook, verifyPaidWebhook } from "./utils/fawaterakHashes";
+
 
 export const fawaterakPaidWebhookController = async (
   req: Request,
@@ -9,7 +10,7 @@ export const fawaterakPaidWebhookController = async (
   try {
     const data = req.body;
 
-    const isValid = verifyWebhookHash(data);
+    const isValid = verifyPaidWebhook(data);
 
     if (!isValid) {
       return res.status(401).json({
@@ -56,7 +57,7 @@ export const fawaterakFailedWebhookController = async (
 
     console.log("Failed Webhook Body:", req.body);
 
-    const isValid = verifyWebhookHash(data);
+    const isValid = verifyFailedWebhook(data);
 
     if (!isValid) {
        console.log("not valid")

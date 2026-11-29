@@ -8,6 +8,12 @@ export interface OrderItemI {
   titleAtPurchase: string;
   imageAtPurchase: string;
 }
+export interface orderQueryI {
+  pageSize?: string;
+  currentPage?: string;
+  status?: orderStatus;
+ 
+}
 
 export interface ShippingAddressI {
   addressLine1: string;

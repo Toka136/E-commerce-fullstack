@@ -1,8 +1,9 @@
 import { Prisma } from "../../generated/prisma/client"
 import appError from "../../utils/errorClass"
 import { responseStatus } from "../../utils/responseStatus"
+import { categoryQueryI } from "../Categories/Category.types"
 import { activateCoupon, addCoupon, deactivateCoupon, deleteCoupon, editCoupon, getCouponByCode, getCouponById, getCoupons } from "./Coupon.repo"
-import { addCouponParams, editCouponParams } from "./Coupon.types"
+import { addCouponParams, couponQueryI, editCouponParams } from "./Coupon.types"
 
 export const addCouponS=async(coupon:addCouponParams)=>{
     const existingCoupon=await getCouponByCode(coupon.code)
@@ -18,10 +19,16 @@ export const getCouponS=async(code:string)=>{
     }
     return coupon
 }
-export const getCouponsS=async()=>{
-    const coupons=await getCoupons()
+export const getCouponsS=async(query:couponQueryI)=>{
+   const pageSize=query.pageSize?parseInt(query.pageSize):4
+    const currentPage=query.currentPage?parseInt(query.currentPage):1
+     const skip=(Math.max(currentPage, 1) - 1) * pageSize
+    const response=await getCoupons(skip,pageSize,query.isActive??"all")
   
-    return coupons
+    return {
+        ...response,
+        currentPage
+    }
 }
 export const editCouponS=async(couponId:string,coupon:editCouponParams)=>{
     const existingCoupon=await getCouponById(couponId)

@@ -238,7 +238,7 @@ export const getBook_S = async (id: string) => {
 };
 
 export const getBooks_S=async(query:queryI)=>{
- const pageSize=query.pageSize?parseInt(String(query.pageSize)):10
+ const pageSize=query.pageSize?parseInt(String(query.pageSize)):4
     const currentPage=query.currentPage?parseInt(String(query.currentPage)):1
     const skip=(pageSize*(currentPage-1))
      const filter: Prisma.BookWhereInput = {};
@@ -280,6 +280,10 @@ switch (query.sort) {
 
   case "oldest":
     sort = [{ createdAt: "asc" }, { id: "asc" }];
+    break;
+    
+  case "title-asc":
+    sort = [{ title: "asc" }, { id: "asc" }];
     break;
 
   default:

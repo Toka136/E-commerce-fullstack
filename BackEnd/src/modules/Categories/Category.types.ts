@@ -3,3 +3,8 @@ export interface categoryI{
     description?:string,
     slug:string
 }
+export interface categoryQueryI{
+    pageSize?:string,
+    currentPage?:string
+    
+}

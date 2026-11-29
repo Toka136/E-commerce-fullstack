@@ -23,3 +23,8 @@ export interface editCouponParams {
   isActive?: boolean;  
   maxUses?: number;           
 }
+export interface couponQueryI {
+  pageSize?: string;
+  currentPage?: string;
+  isActive?: string;
+}

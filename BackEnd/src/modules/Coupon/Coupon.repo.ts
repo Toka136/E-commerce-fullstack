@@ -1,6 +1,7 @@
 import {prisma} from "../../config/prisma"
 import { Prisma } from "../../generated/prisma/client"
 import { addCouponParams, editCouponParams } from "./Coupon.types"
+const MAX_PAGE_SIZE=50
 export const addCoupon=async(coupon:addCouponParams)=>{
     return await prisma.coupon.create({data:coupon})
 }
@@ -10,8 +11,24 @@ export const getCouponByCode=async(code:string)=>{
 export const getCouponById=async(couponId:string,tx:Prisma.TransactionClient=prisma)=>{
     return await tx.coupon.findUnique({where:{id:couponId}})
 }
-export const getCoupons=async()=>{
-    return await prisma.coupon.findMany()
+export const getCoupons=async(skip:number=1,pageSize:number=10,isActive:string)=>{
+  const where = isActive === "all"
+    ? {}
+    : { isActive: isActive === "true" }
+  const take = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE)
+    const[coupons,totalCount]= await prisma.$transaction([
+        prisma.coupon.findMany({
+            where,
+            skip,
+            take
+        }),
+        prisma.coupon.count({where})
+    ])
+    return {
+        coupons,
+        totalCount,
+        totalPages:Math.ceil(totalCount/take)
+    }
 }
 export const editCoupon=async(couponId:string,coupon:editCouponParams)=>{
     return await prisma.coupon.update({where:{id:couponId},data:coupon})

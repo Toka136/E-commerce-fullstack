@@ -22,9 +22,10 @@ export const addCategoryC=async(req:Request,res:Response,next:NextFunction)=>{
         next(err)
     }
 }
+
 export const getCategoriesC=async(req:Request,res:Response,next:NextFunction)=>{
     try{
-        const categories=await getCategoriesS()
+        const categories=await getCategoriesS(req.query)
         res.status(200).json({
             status:"success",
             message:"Categories Found Successfully",

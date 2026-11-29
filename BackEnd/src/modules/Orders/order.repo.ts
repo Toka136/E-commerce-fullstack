@@ -1,6 +1,7 @@
 import {prisma} from "../../config/prisma"
 import { orderStatus, paymentStatus, Prisma } from "../../generated/prisma/client";
-import { OrderI } from "./order.types"
+import { OrderI, orderQueryI } from "./order.types"
+const MAX_PAGE_SIZE = 50
 
 export const createOrder = async (
   order: OrderI,
@@ -38,15 +39,27 @@ export const createOrder = async (
 export const findOrderByIdempotencyKey=async(idempotencyKey:string,userId:string,tx:Prisma.TransactionClient=prisma)=>{
   return await tx.order.findUnique({where:{userId_idempotencyKey:{userId,idempotencyKey}},include:{orderItems:true,orderShippingAddress:true,user:true}})
 }
-export const getOrdersByUserId=async(userId:string)=>{
-    return await prisma.order.findMany({
-      where:{userId},
+export const getOrdersByUserId=async(userId:string,status?: orderStatus,skip: number = 0,pageSize: number = 10)=>{
+  const take = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE)
+  const where = status ? { orderStatus: status,userId } : {userId}
+     const [orders, totalCount]= await prisma.$transaction([
+       prisma.order.findMany({
+      where,
       orderBy: { createdAt: "desc" },
       include:{
         orderItems:true,
         orderShippingAddress:true
-      }
-    })
+      },
+    skip,
+      take,
+    }),
+    prisma.order.count({ where }),
+  ])
+  return {
+    orders,
+    totalCount,
+    totalPages: Math.ceil(totalCount / take),
+  }
 }
 export const getOrdersCountByUserId=async(userId:string)=>{
     const orders= await prisma.order.findMany({
@@ -59,14 +72,39 @@ export const getOrdersCountByUserId=async(userId:string)=>{
     })
     return orders.length
 }
-export const getOrders=async()=>{
-    return await prisma.order.findMany({
-      orderBy:{createdAt:"desc"},
-      include:{
-        orderItems:true,
-        orderShippingAddress:true
-      }
-    })
+
+
+export const getOrders = async (
+  status?: orderStatus,
+  skip: number = 0,
+  pageSize: number = 10
+) => {
+  const take = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE)
+  const where = status ? { orderStatus: status } : {}
+  console.log("where", where)
+  console.log("take", take)
+  console.log("skip", skip)
+
+  const [orders, totalCount] = await prisma.$transaction([
+    prisma.order.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: {
+        orderItems: true,
+        orderShippingAddress: true,
+      },
+      skip,
+      take,
+    }),
+    prisma.order.count({ where }),
+  ])
+
+  return {
+    orders,
+    totalCount,
+    totalPages: Math.ceil(totalCount / take),
+
+  }
 }
 export const findOrderById=async(id:string,tx:Prisma.TransactionClient=prisma)=>{
     return await tx.order.findUnique({where:{id},include:{orderItems:true,orderShippingAddress:true,user:true}})

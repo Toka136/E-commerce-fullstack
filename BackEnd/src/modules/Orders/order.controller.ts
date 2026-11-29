@@ -56,7 +56,7 @@ export const getOrdersC=async(req:Request,res:Response,next:NextFunction)=>{
         if(!req.user){
             throw new appError("You are not logged in",401,responseStatus.FAILED)
         }
-        const orders=await getOrdersS(id,req.user?.role)
+        const orders=await getOrdersS(id,req.user?.role,req.query)
         res.status(200).json({
             status:"success",
             message:"Orders Found Successfully",

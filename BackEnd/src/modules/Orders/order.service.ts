@@ -10,7 +10,7 @@ import { addCouponUsage, decrementCouponUsage } from "../CouponUsage/CouponUsage
 import { checkQuantity } from "./helper/checkQuantity";
 import { recalculateOrderCoupon } from "./helper/recalculateOrderCoupon";
 import { cancelOrder, createOrder, findOrderById, findOrderByIdempotencyKey, getOrders, getOrdersByUserId, updateOrderPaymentStatus, updateOrderStatus } from "./order.repo";
-import { OrderI, OrderItemI, OrderWithRelations, ShippingAddressI } from "./order.types";
+import { OrderI, OrderItemI, orderQueryI, OrderWithRelations, ShippingAddressI } from "./order.types";
 import {prisma} from "../../config/prisma"
 import { createPayment, deletePayment, expirePayment, expirePendingPayments, findActivePendingPayment, getPaymentByOrderId } from "../Payment/Payment.repo";
 import { paymentI } from "../Payment/Payment.type";
@@ -150,14 +150,22 @@ export const createOrderWithoutPayS=async(id:string,idempotencyKey:string,addres
     throw error;
   }
     }
-export const getOrdersS=async(id:string,role:string)=>{
-  
+export const getOrdersS=async(id:string,role:string,query:orderQueryI)=>{
+    const pageSize=query.pageSize?parseInt(query.pageSize):4
+    const currentPage=query.currentPage?parseInt(query.currentPage):1
+    const skip=(Math.max(currentPage, 1) - 1) * pageSize
     if(role==="ADMIN"){
-        const orders=await getOrders()
-         return orders
+        const response=await getOrders(query.status,skip,pageSize)
+         return {
+           ...response,
+            currentPage
+         }
         }
-   const orders=await getOrdersByUserId(id)
-   return orders
+   const response=await getOrdersByUserId(id,query.status,skip,pageSize)
+   return {
+     ...response,
+     currentPage
+   }
   
 }
 export const changeOrderStatusS=async(id:string,orderStatus:orderStatus)=>{

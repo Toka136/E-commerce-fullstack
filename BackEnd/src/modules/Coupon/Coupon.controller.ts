@@ -48,7 +48,7 @@ export const getCouponC=async(req:Request,res:Response,next:NextFunction)=>{
 export const getCouponsC=async(req:Request,res:Response,next:NextFunction)=>{
     try{
        
-        const result=await getCouponsS()
+        const result=await getCouponsS(req.query)
         res.status(200).json({
             status:"success",
             message:"Coupon Founded Successfully",
