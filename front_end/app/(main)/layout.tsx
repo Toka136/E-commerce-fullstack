@@ -15,6 +15,7 @@ export default async function MainLayout({
 
     try {
       userData = await getProfileApi();
+      console.log("userData",userData)
     } catch {
       userData = null;
     }

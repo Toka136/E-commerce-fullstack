@@ -12,18 +12,20 @@ export const useLogin=()=>{
      toast.success("User logged in Successfully")
             setTimeout(() => {
               
-              if(res.data.newUser.role.toLowerCase()==="user")
+              if(res.data.newUser.role.toLowerCase()==="user"){
               router.push("/dashboard")
+           }
               else
                 router.push("/admin/dashboard")
+              //  router.refresh()
     
             }, 2000);
   }catch(err){
        const error=err as {message:string}
-       if(error.message.includes("Invalid Credentials"))
+       if(error.message.includes("Invalid Credentials")||error.message.includes("verified"))
        toast.error(error.message)
        else
-        toast.error(error.message)
+        toast.error("Something went wrong")
     }
   }
   return {handleLogin}
