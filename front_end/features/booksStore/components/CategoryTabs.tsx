@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useUpdateQuery } from "../hooks/useUpdateQuery";
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 
 /** Filter pills: "All books" + one pill per category (driven by ?category=slug). */
 export default function CategoryTabs({ categories }: { categories: Category[] }) {

@@ -1,4 +1,4 @@
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 import {
   BookOpen,
   FlaskConical,
@@ -53,7 +53,7 @@ export default function CategoryCard({ category, span = "1" }: CategoryCardProps
     >
       <div
         className={`absolute inset-0 bg-gradient-to-br ${gradientFor(
-          category._id
+          category.id
         )} group-hover:scale-105 transition-transform duration-500`}
       />
       {/* eslint-disable-next-line react-hooks/static-components -- Icon is a component reference picked from a lookup table, not defined during render */}

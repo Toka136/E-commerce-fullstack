@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import BookCard from "./BookCard";
 import { Book } from "../types/books";
-import { Category } from "@/features/categories/types/categories";
 import CategoryTabs from "@/features/booksStore/components/CategoryTabs";
+import { Category } from "@/features/categoriesManagment/types/categories";
 
 interface WeeklyFeaturesProps {
   books: Book[];

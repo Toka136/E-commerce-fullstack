@@ -1,4 +1,4 @@
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 
 export interface Book {
   id: string;

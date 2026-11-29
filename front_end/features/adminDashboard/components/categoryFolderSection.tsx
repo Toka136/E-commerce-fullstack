@@ -3,8 +3,8 @@
 import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Plus, Folder } from "lucide-react"
-import { Category } from "@/features/categories/types/categories"
 import { AddCategoryModal } from "@/features/categoriesManagment/components/AddCategoryModal"
+import { Category } from "@/features/categoriesManagment/types/categories"
 
 export default function CategoryFoldersSection({
     categories,

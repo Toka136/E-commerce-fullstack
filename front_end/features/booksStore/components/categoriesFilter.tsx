@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { useUpdateQuery } from "../hooks/useUpdateQuery";
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 
 /** Category filter dropdown: "All books" + one option per category (driven by ?category=slug). */
 export default function CategoriesFilter({ categories }: { categories: Category[] }) {

@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { AddBookModal } from "./addBookModal";
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 
 export const AddBookParent = ({ categories }: { categories: Category[] }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);

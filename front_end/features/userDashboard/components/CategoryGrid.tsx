@@ -1,4 +1,4 @@
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 import CategoryCard from "./CategoryCard";
 
 interface CategoryGridProps {
@@ -20,7 +20,7 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-md">
         {categories.map((category, i) => (
-          <CategoryCard key={category._id} category={category} span={i === 0 ? "2" : "1"} />
+          <CategoryCard key={category.id} category={category} span={i === 0 ? "2" : "1"} />
         ))}
       </div>
     </section>

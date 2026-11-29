@@ -1,4 +1,4 @@
-import { Category } from "@/features/categories/types/categories";
+import { Category } from "@/features/categoriesManagment/types/categories";
 import { Book, getBooksResponse } from "@/features/userDashboard/types/books";
 
 export type addBookModalT={
