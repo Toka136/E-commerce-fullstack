@@ -64,7 +64,6 @@ app.use((req, res) => {
   });
 });
 app.use((err:appError,req:Request,res:Response,next:NextFunction)=>{
-    console.log(err)
     res.status(err.statusCode||500).json({
         status:err.statusText||responseStatus.FAILED,
         statusCode:err.statusCode||500,
@@ -75,3 +74,4 @@ app.use((err:appError,req:Request,res:Response,next:NextFunction)=>{
 app.listen(process.env.PORT,()=>{
     console.log(`Server running on http://localhost:${process.env.PORT}`)
 })
+module.exports=app
