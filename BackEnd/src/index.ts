@@ -1,6 +1,5 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express"
-import mongoose from "mongoose"
 import authRoutes from "./modules/Auth/Auth.routes"
 import bookRoutes from "./modules/Books/book.routes"
 import cartRoutes from "./modules/Cart/Cart.routes"
