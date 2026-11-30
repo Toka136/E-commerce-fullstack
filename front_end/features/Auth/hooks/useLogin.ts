@@ -17,7 +17,7 @@ export const useLogin=()=>{
            }
               else
                 router.push("/admin/dashboard")
-              //  router.refresh()
+               router.refresh()
     
             }, 2000);
   }catch(err){
