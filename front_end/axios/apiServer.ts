@@ -2,7 +2,7 @@ import axios from "axios";
 import { cookies } from "next/headers";
 
 export const apiServer = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_API_URL}`,
+  baseURL: `${process.env.API_URL}`,
   withCredentials: true,
 });
 apiServer.interceptors.request.use( async (config) => {
@@ -48,7 +48,7 @@ apiServer.interceptors.response.use(
 
     try {
       const refreshRes = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}auth/refreshToken`,
+        `${process.env.API_URL}auth/refreshToken`,
         {},
         {
           headers: { Cookie: cookieStore.toString() },

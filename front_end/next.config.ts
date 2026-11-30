@@ -32,11 +32,19 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  async rewrites() {
+  // async rewrites() {
+  //   return [
+  //     {
+  //       source: "/api/:path*",
+  //       destination: "http://localhost:4000/api/:path*",
+  //     },
+  //   ];
+  // },
+   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:4000/api/:path*",
+        destination: "https://e-commerce-fullstack-orpin-nu.vercel.app/api/:path*"
       },
     ];
   },
