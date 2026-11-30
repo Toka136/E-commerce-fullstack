@@ -1,9 +1,10 @@
 import { api } from "@/axios/api"
 import { getBooksResponse, gteBooksParams } from "../types/books"
 import { AxiosError } from "axios"
+import { apiServer } from "@/axios/apiServer"
 
 export const getBooksA=async({pageSize,currentPage,searchText,category,minPrice,maxPrice,sort}:gteBooksParams):Promise<getBooksResponse>=>{
-    try{const res=await api.get("books/getBooks/",{
+    try{const res=await apiServer.get("books/getBooks/",{
         params:{
             pageSize:pageSize??2,
             currentPage:currentPage??1,
