@@ -13,6 +13,11 @@ import { formatPrice, formatPublishedDate } from "@/features/userDashboard/utils
 import { Card } from "@/features/orders/components/Card";
 import { OrderStatus, PaymentStatus } from "@/features/orders/types/orders";
 
+export const metadata = {
+  title: "Order Details",
+  description: "View the status and details of your LibroDiscovery order.",
+};
+
 const PAYMENT_STYLES: Record<PaymentStatus, { label: string; className: string }> = {
   completed: { label: "Paid", className: "bg-green-100 text-green-800" },
   pending: { label: "Payment pending", className: "bg-amber-100 text-amber-800" },

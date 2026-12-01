@@ -1,6 +1,11 @@
 import { ForgotPasswordForm } from '@/features/Auth/components/ForgotPasswordForm';
 import Link from 'next/link';
 
+export const metadata = {
+  title: "Forgot Password",
+  description: "Request a password reset for your LibroDiscovery account.",
+};
+
 export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-10">

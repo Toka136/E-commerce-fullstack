@@ -4,6 +4,11 @@ import { OrderStatus } from "@/features/orders/types/orders"
 import { getOrders } from "@/features/ordersManagment/api/getOrders"
 import { AdminOrdersTable } from "@/features/ordersManagment/components/AdminOrdersTable"
 import { Suspense } from "react";
+export const metadata = {
+  title: "Manage Orders",
+  description: "Review and manage customer orders on LibroDiscovery.",
+};
+
 interface searchParams {
     searchParams: Promise<{pageSize?:string,currentPage?:string,status:OrderStatus|"All"}>
 }

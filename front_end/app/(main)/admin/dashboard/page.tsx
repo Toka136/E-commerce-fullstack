@@ -6,6 +6,11 @@ import { getCategoriesA } from "@/features/categories/api/getCategories"
 
 import { getOrdersApi } from "@/features/orders/api/getOrders"
 
+export const metadata = {
+  title: "Admin Dashboard",
+  description: "Manage LibroDiscovery operations from the admin dashboard.",
+};
+
 export default async function AdminDashboardPage() {
     const [{ data: cardsData }, { data: orders }, { data: categoriesResponse }] =
         await Promise.all([getCards(), getOrdersApi(), getCategoriesA({pageSize:"3",currentPage:"1"})])

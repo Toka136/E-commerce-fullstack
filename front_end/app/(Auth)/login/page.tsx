@@ -1,5 +1,10 @@
 import { LoginForm } from "@/features/Auth/components/loginForm";
 
+export const metadata = {
+  title: "Sign In",
+  description: "Sign in to your LibroDiscovery account.",
+};
+
 export default function LoginPage() {
   return (
     <div className="bg-[#F7FBFE] flex flex-col justify-between items-center py-12 px-4 sm:px-6 lg:px-8 font-sans">

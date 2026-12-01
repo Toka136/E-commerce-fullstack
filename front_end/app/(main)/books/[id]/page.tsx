@@ -1,6 +1,11 @@
 import BookDetail from "@/features/booksStore/components/bookDetails";
 import { getBookA } from "@/features/userDashboard/api/getBook"
 
+export const metadata = {
+  title: "Book Details",
+  description: "Explore book details, reviews, and availability on LibroDiscovery.",
+};
+
 type params={
         params:Promise<{id:string}>
     }

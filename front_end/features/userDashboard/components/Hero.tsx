@@ -39,7 +39,7 @@ export default function Hero() {
 <div className="animate-hero-in shrink-0">
   {/* Float: starts after the entrance finishes */}
   <div className="animate-hero-float">
-    <div className="relative aspect-4/5 w-64 overflow-hidden rounded-2xl bg-slate-200 shadow-xl sm:w-80 md:w-96 lg:w-md xl:w-112">
+    <div className="relative aspect-4/5 w-64 overflow-hidden rounded-2xl bg-[#F7FBFE] sm:w-80 md:w-96 lg:w-md ">
       <Image
         src={HERO_IMAGE}
         alt="Featured book cover"

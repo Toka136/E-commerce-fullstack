@@ -6,6 +6,7 @@ import CouponCode from "@/features/orders/components/couponCodes";
 
 export const metadata = {
   title: "Your Cart — LibroDiscovery",
+  description: "Review the books in your cart before checkout.",
 };
 
 export default async function CartRoute() {

@@ -1,5 +1,10 @@
 import OrderSuccess from "@/features/orders/components/orderSuccess";
 
+export const metadata = {
+  title: "Order Confirmed",
+  description: "Your LibroDiscovery order has been placed.",
+};
+
 interface OrderSuccessPageProps {
   searchParams: Promise<{ orderId?: string }>;
 }

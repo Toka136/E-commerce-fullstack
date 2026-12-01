@@ -3,7 +3,10 @@ import { CheckCircle2 } from "lucide-react";
 
 type SearchParams = Promise<{ orderId?: string; amount?: string }>;
 
-export const metadata = { title: "Payment successful | LibroDiscovery" };
+export const metadata = {
+  title: "Payment successful",
+  description: "Your LibroDiscovery payment was successful.",
+};
 
 export default async function PaymentSuccessPage({
   searchParams,

@@ -7,6 +7,11 @@ import Image from "next/image"
 import { formatPrice } from "@/features/userDashboard/utils/format"
 import { OrderStatus } from "@/features/orders/types/orders"
 
+export const metadata = {
+  title: "Manage Order",
+  description: "Review and update a LibroDiscovery customer order.",
+};
+
 interface AdminOrderDetailPageProps {
     params: Promise<{ id: string }>
 }

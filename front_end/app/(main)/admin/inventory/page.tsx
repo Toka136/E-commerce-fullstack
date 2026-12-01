@@ -9,6 +9,11 @@ import { AdminSort } from "@/features/BooksManagment/components/adminFilterBar";
 import CategoriesFilter from "@/features/booksStore/components/categoriesFilter";
 import { Suspense } from "react";
 
+export const metadata = {
+  title: "Inventory",
+  description: "Manage the LibroDiscovery book inventory.",
+};
+
 interface StorePageProps {
  
   searchParams: Promise<gteBooksParams>;

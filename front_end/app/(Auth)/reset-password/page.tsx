@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { ResetPasswordForm } from '@/features/Auth/components/ResetPasswordForm';
 import { LoaderC } from '@/UI/components/Loader';
 
+export const metadata = {
+  title: "Reset Password",
+  description: "Choose a new password for your LibroDiscovery account.",
+};
+
 export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-10">

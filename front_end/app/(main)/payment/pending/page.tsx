@@ -5,7 +5,10 @@ import { Clock } from "lucide-react";
 
 type SearchParams = Promise<{ orderId?: string }>;
 
-export const metadata = { title: "Payment pending | LibroDiscovery" };
+export const metadata = {
+  title: "Payment pending",
+  description: "Your LibroDiscovery payment is being processed.",
+};
 
 export default async function PaymentPendingPage({
   searchParams,

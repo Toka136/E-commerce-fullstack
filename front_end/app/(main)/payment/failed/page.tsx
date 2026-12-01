@@ -3,7 +3,10 @@ import { XCircle } from "lucide-react";
 
 type SearchParams = Promise<{ orderId?: string; reason?: string }>;
 
-export const metadata = { title: "Payment failed | LibroDiscovery" };
+export const metadata = {
+  title: "Payment failed",
+  description: "Your LibroDiscovery payment could not be completed.",
+};
 
 export default async function PaymentFailedPage({
   searchParams,

@@ -3,6 +3,11 @@ import { ArrowLeft } from "lucide-react";
 import { getAddressesApi } from "@/features/profile/api/getAddresses";
 import AddressList from "@/features/profile/components/addressesList";
 
+export const metadata = {
+  title: "Shipping Addresses",
+  description: "Manage your LibroDiscovery shipping addresses.",
+};
+
 export default async function ShippingAddressesPage() {
   const { data: addresses } = await getAddressesApi();
 

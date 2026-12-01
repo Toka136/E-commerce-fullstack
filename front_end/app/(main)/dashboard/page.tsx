@@ -1,4 +1,8 @@
 import Dashboard from "@/features/userDashboard/components/Dashboard";
+export const metadata = {
+  title: "Dashboard",
+  description: "Your LibroDiscovery account dashboard.",
+}
 interface urlParams {
  searchParams:Promise<{pageSize?:number,currentPage?:number,searchText?:string,category?:string}>
 }

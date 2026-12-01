@@ -12,6 +12,11 @@ import { Suspense } from "react";
 
 
 
+export const metadata = {
+  title: "Browse Books",
+  description: "Browse and discover books across categories on LibroDiscovery.",
+};
+
 interface StorePageProps {
   searchParams: Promise<gteBooksParams>;
 }

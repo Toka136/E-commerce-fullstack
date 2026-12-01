@@ -1,6 +1,11 @@
 import { getPaymenDetails } from "@/features/orders/api/getPaymentDetails";
 import PaymentQRCode from "@/features/orders/components/QR_Component";
 
+export const metadata = {
+  title: "Payment Details",
+  description: "View payment instructions for your LibroDiscovery order.",
+};
+
 type Params = {
   params: Promise<{ id: string }>;
 };

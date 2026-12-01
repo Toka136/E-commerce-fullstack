@@ -2,6 +2,11 @@ import { Package, Star, Heart } from "lucide-react";
 import { getProfileApi } from "@/features/profile/api/getProfile";
 import EditProfileButton from "@/features/profile/components/editProfileButton";
 
+export const metadata = {
+  title: "My Profile",
+  description: "View and manage your LibroDiscovery profile.",
+};
+
 // Stats are not part of the user payload yet, so they stay constant for now.
 
 function capitalize(value: string) {

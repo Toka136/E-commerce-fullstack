@@ -1,6 +1,11 @@
 import { RegisterForm } from "@/features/Auth/components/registerForm";
 import Link from "next/link";
 
+export const metadata = {
+  title: "Create Account",
+  description: "Create a LibroDiscovery account to find and order books.",
+};
+
 export default function RegisterPage() {
   return (
     <div className="bg-[#F7FBFE] flex flex-col justify-between items-center py-12 px-4 sm:px-6 lg:px-8 font-sans">

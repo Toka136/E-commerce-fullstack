@@ -2,6 +2,11 @@ import { CategoriesManager } from "@/features/categoriesManagment/components/Cat
 import Pagination from "@/features/booksStore/components/Pagination";
 import { Suspense } from "react";
 import { getCategoriesA } from "@/features/categories/api/getCategories";
+export const metadata = {
+  title: "Categories",
+  description: "Manage book categories on LibroDiscovery.",
+};
+
 interface searchParams {
     searchParams: Promise<{pageSize?:string,currentPage?:string}>
 }
