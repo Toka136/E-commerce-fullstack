@@ -18,7 +18,6 @@ export default async function ProfilePage() {
   const displayName = capitalize(user.userName);
   const STATS = [
     { label: "Orders Placed", value: user.ordersCount ?? 0, icon: Package },
-    { label: "Book Reviews", value: 12, icon: Star },
     { label: "Wishlist Items", value: user.wishListItemsCount ?? 0, icon: Heart },
   ];
 
