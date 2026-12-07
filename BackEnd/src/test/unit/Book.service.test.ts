@@ -1030,7 +1030,7 @@ const file = {
       
           await editBook_S({
             id: "1",
-          });
+          }); 
       
           const updateData = {
             title: existingBook.title,
