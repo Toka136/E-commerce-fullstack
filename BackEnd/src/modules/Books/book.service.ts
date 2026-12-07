@@ -313,8 +313,8 @@ if (cached) {
     const result={
         books:resultData,
        currentPage:query.currentPage?parseInt(String(query.currentPage)):1,
-       pageSize:query.pageSize?query.pageSize:10,
-       totalPage:Math.ceil(totalCount/(query.pageSize?query.pageSize:10)),
+       pageSize:query.pageSize?query.pageSize:4,
+       totalPage:Math.ceil(totalCount/(query.pageSize?query.pageSize:4)),
        totalCount
     }
     await redis.set(cacheKey,JSON.stringify(result),{

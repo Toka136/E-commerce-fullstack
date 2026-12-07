@@ -20,6 +20,7 @@ export const C_register=async(req:Request,res:Response,next:NextFunction)=>{
 }
 export const C_login=async(req:Request,res:Response,next:NextFunction)=>{
     try{
+        console.log("req.body",req.body)
         const user=await S_login(req.body)
         res.cookie("accessToken",user.accessToken,{
             httpOnly: true,

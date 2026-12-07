@@ -12,7 +12,8 @@ export const insertBook = async (book: insertBookI) => {
   });
 };
 export const findBookById=async(id:string)=>{
-  return await prisma.book.findUnique({where:{id} ,
+  return await prisma.book.findUnique({
+    where:{id} ,
     include:{category:{omit:{description:true}},rate:{select:{average:true,count:true}}}})
  
 }
