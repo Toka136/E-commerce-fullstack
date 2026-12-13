@@ -1,0 +1,105 @@
+import { addCouponParams, couponQueryI, editCouponParams } from "./Coupon.types";
+export declare const addCouponS: (coupon: addCouponParams) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+export declare const getCouponS: (code: string) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+export declare const getCouponsS: (query: couponQueryI) => Promise<{
+    currentPage: number;
+    coupons: {
+        id: string;
+        type: import("../../generated/prisma/enums").couponType;
+        code: string;
+        discount: import("@prisma/client-runtime-utils").Decimal;
+        minAmount: import("@prisma/client-runtime-utils").Decimal;
+        maxAmount: import("@prisma/client-runtime-utils").Decimal;
+        startDate: Date;
+        endDate: Date;
+        useCount: number;
+        maxUsesPerUser: number;
+        maxUses: number;
+        isActive: boolean;
+    }[];
+    totalCount: number;
+    totalPages: number;
+}>;
+export declare const editCouponS: (couponId: string, coupon: editCouponParams) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+export declare const deleteCouponS: (couponId: string) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+export declare const deactivateCouponS: (couponId: string) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+export declare const activateCouponS: (couponId: string) => Promise<{
+    id: string;
+    type: import("../../generated/prisma/enums").couponType;
+    code: string;
+    discount: import("@prisma/client-runtime-utils").Decimal;
+    minAmount: import("@prisma/client-runtime-utils").Decimal;
+    maxAmount: import("@prisma/client-runtime-utils").Decimal;
+    startDate: Date;
+    endDate: Date;
+    useCount: number;
+    maxUsesPerUser: number;
+    maxUses: number;
+    isActive: boolean;
+}>;
+//# sourceMappingURL=Coupon.service.d.ts.map

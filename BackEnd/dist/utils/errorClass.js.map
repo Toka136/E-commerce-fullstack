@@ -1,0 +1,1 @@
+{"version":3,"file":"errorClass.js","sourceRoot":"","sources":["../../src/utils/errorClass.ts"],"names":[],"mappings":";;AAAA,MAAM,QAAS,SAAQ,KAAK;IAGxB,YAAY,OAAc,EAAC,UAAiB,EAAC,UAAiB;QAC1D,KAAK,CAAC,OAAO,CAAC,CAAA;QACd,IAAI,CAAC,UAAU,GAAC,UAAU,CAAC;QAC3B,IAAI,CAAC,UAAU,GAAC,UAAU,CAAC;QAC3B,OAAO,IAAI,CAAA;IACf,CAAC;CAEJ;AACD,kBAAe,QAAQ,CAAA"}
