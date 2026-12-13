@@ -26,7 +26,7 @@ const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
     const allowed =
       !origin ||
-      // origin === "https://e-commerce-fullstack-8tow.vercel.app" || 
+      origin === "https://e-commerce-fullstack-8tow.vercel.app" || 
       origin === "http://localhost:3000" ||
       origin === "http://localhost:3000/" 
       // /^https:\/\/e-commerce-fullstack(-[\w]+)?-toka136s-projects\.vercel\.app$/.test(origin);

@@ -28,8 +28,8 @@ export const getCategoryS=async(slug:string)=>{
 }
 export const getCategoriesS=async(query:categoryQueryI)=>{
      const pageSize=query.pageSize?parseInt(query.pageSize):4
-    const currentPage=query.currentPage?parseInt(query.currentPage):1
-     const skip=(Math.max(currentPage, 1) - 1) * pageSize
+    const currentPage=Math.max((query.currentPage?parseInt(query.currentPage):1),1)
+     const skip=(currentPage - 1) * pageSize
     const response=await getCategories(skip,pageSize)
     return {
         ...response,
