@@ -1,0 +1,41 @@
+services:
+  web:
+    build:
+      context: ./front_end
+      args:
+        API_URL: http://api:4000/api/
+        NEXT_PUBLIC_API_URL: /api/
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./BackEnd
+
+    ports:
+      - "4000:4000"
+
+    env_file:
+      - ./BackEnd/.env.docker
+  
+  db:
+    image: postgres:17-alpine
+    container_name: postgres-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment: 
+       POSTGRES_USER: admin
+       POSTGRES_PASSWORD: admin1234
+       POSTGRES_DB: bookstore
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
+
+# docker compose exec api npx prisma migrate deploy
+ 
