@@ -9,6 +9,7 @@ import { uploadToCloudinary } from "../../utils/uploadToCloudinary"
 import cloudinary from "../../config/cloudinaryconfig"
 import { createEmailVerificationS } from "../EmailVerification/emailVerification.service"
 import { SendEmailS } from "../../utils/sendEmail"
+import { createEmail } from "../../utils/createEmail"
 
 
 export const S_register = async (
@@ -57,12 +58,7 @@ export const S_register = async (
     throw error;
   }
    const newUser = await R_register(user);
-  const rawToken= await createEmailVerificationS(newUser.id)
-  const verificationUrl =
-  `${process.env.FRONTEND_URL}verify-email?token=${rawToken}`;
-  const emailTemp=`<p>Please click the link below to verify your email address:</p>
-  <a href="${verificationUrl}">${verificationUrl}</a>`
-  await SendEmailS(user.email,"Verify Your Email",emailTemp)
+  await createEmail(newUser.id,newUser.email)
 
     return {
       newUser,
@@ -74,12 +70,14 @@ export const S_login=async(user:loginBody)=>{
     if(!existUser){
         throw new appError("Invalid Credentials",400,responseStatus.FAILED)
     }
-    if(existUser.verified===false){
-        throw new appError("Email Not Verified",400,responseStatus.FAILED)
-    }
+    
     const checkPass=await bcrypt.compare(user.password,existUser.password)
     if(!checkPass){
         throw new appError("Invalid Credentials",400,responseStatus.FAILED)
+    }
+    if(existUser.verified===false){
+       await createEmail(existUser.id,existUser.email)
+        throw new appError("Your email is not verified. A new verification email has been sent. Please check your inbox",400,responseStatus.FAILED)
     }
     const accessToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"60m")
     const refreshToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"7d")
