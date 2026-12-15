@@ -84,6 +84,7 @@ app.use((req, res) => {
 });
 
 app.use((err: appError, req: Request, res: Response, next: NextFunction) => {
+  console.log( "message", err.message)
   res.status(err.statusCode || 500).json({
     status: err.statusText || responseStatus.FAILED,
     statusCode: err.statusCode || 500,
