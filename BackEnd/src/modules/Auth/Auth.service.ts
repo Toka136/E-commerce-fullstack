@@ -79,7 +79,7 @@ export const S_login=async(user:loginBody)=>{
        await createEmail(existUser.id,existUser.email)
         throw new appError("Your email is not verified. A new verification email has been sent. Please check your inbox",400,responseStatus.FAILED)
     }
-    const accessToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"60m")
+    const accessToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"15m")
     const refreshToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"7d")
     const returnedUser={newUser:existUser,accessToken,refreshToken}
 
@@ -97,7 +97,7 @@ export const S_refreshToken=async(token:string)=>{
       if(!user){
           throw new appError("User Not Found",400,responseStatus.FAILED)
       }
-      const accessToken=TokenCreation({id:user.id ,email:user.email,role:user.role},"60m")
+      const accessToken=TokenCreation({id:user.id ,email:user.email,role:user.role},"15m")
       const refreshToken=TokenCreation({id:user.id,email:user.email,role:user.role},"7d")
       const returnedUser={newUser:user,accessToken,refreshToken}
     return returnedUser

@@ -18,7 +18,7 @@ export const updateUserProfileS=async(userId:string,updateData:updateProfileI,fi
         console.log("user",user)
         const oldImage=user?.imagePublicId
         console.log("old images",oldImage)
-         const result=await uploadToCloudinary(file.buffer,"products")
+         const result=await uploadToCloudinary(file.buffer,"users") 
         updateData.image=result.secure_url
         updateData.imagePublicId=result.public_id
         if(oldImage)

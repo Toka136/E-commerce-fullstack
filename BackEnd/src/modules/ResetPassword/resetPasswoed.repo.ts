@@ -18,3 +18,19 @@ export const deletePasswordResetToken = async (
     where: { id: tokenId },
   })
 };
+export const resetPasswordTransaction = async (
+  userId: string,
+  newPassword: string,
+  tokenId: string
+) => {
+  return await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { password: newPassword },
+    });
+
+    await tx.resetPassword.delete({
+      where: { id: tokenId },
+    });
+  });
+};

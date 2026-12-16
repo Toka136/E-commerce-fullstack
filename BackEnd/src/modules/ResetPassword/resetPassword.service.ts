@@ -3,7 +3,7 @@ import { responseStatus } from "../../utils/responseStatus";
 import { SendEmailS } from "../../utils/sendEmail";
 import { findUser } from "../Auth/Auth.repo";
 import { updatePassword } from "../Profile/profile.repo";
-import { createResetPassword, deletePasswordResetToken, findVerificationToken } from "./resetPasswoed.repo"
+import { createResetPassword, deletePasswordResetToken, findVerificationToken, resetPasswordTransaction } from "./resetPasswoed.repo"
 import crypto from "crypto";
 import bcrypt from "bcrypt"
 export const createResetPasswordToken=async(userId:string)=>{
@@ -53,9 +53,9 @@ export const resetPasswordS = async (rawToken: string,newPassword:string) => {
   }
     const salt = await bcrypt.genSalt(10);
      const newPass = await bcrypt.hash(newPassword, salt);
-  await updatePassword(
-    verificationToken.userId.toString(),
-    newPass
-  );
-  await deletePasswordResetToken(verificationToken.id);
+ await resetPasswordTransaction(
+  verificationToken.userId.toString(),
+  newPass,
+  verificationToken.id
+);
 };

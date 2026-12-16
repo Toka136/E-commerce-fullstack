@@ -72,7 +72,7 @@ export const C_login=async(req:Request,res:Response,next:NextFunction)=>{
             })
             res.status(200).json({
                 status:"success",
-                message:"User Logged In Successfully",
+                message:"token  refreshed Successfully",
                 data:user
             })}catch(err){
                 next(err)
