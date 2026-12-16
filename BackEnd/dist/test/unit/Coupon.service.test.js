@@ -122,21 +122,58 @@ const setupValidCoupon = () => {
 // getCouponsS
 // =====================================
 (0, vitest_1.describe)("getCouponsS", () => {
-    (0, vitest_1.it)("should return all coupons", () => __awaiter(void 0, void 0, void 0, function* () {
-        setupValidCoupon();
-        const result = yield (0, Coupon_service_1.getCouponsS)();
-        (0, vitest_1.expect)(mockGetCoupons).toHaveBeenCalledOnce();
-        (0, vitest_1.expect)(result).toEqual([couponData]);
+    (0, vitest_1.it)("should use default pagination values", () => __awaiter(void 0, void 0, void 0, function* () {
+        const response = {
+            coupons: [couponData],
+            totalCount: 1,
+            totalPages: 1,
+        };
+        mockGetCoupons.mockResolvedValue(response);
+        const result = yield (0, Coupon_service_1.getCouponsS)({});
+        (0, vitest_1.expect)(mockGetCoupons).toHaveBeenCalledWith(0, 4, "all");
+        (0, vitest_1.expect)(result).toEqual(Object.assign(Object.assign({}, response), { currentPage: 1 }));
     }));
-    (0, vitest_1.it)("should return empty array if there are no coupons", () => __awaiter(void 0, void 0, void 0, function* () {
-        mockGetCoupons.mockResolvedValue([]);
-        const result = yield (0, Coupon_service_1.getCouponsS)();
-        (0, vitest_1.expect)(result).toEqual([]);
+    (0, vitest_1.it)("should pass pagination values correctly", () => __awaiter(void 0, void 0, void 0, function* () {
+        const response = {
+            coupons: [couponData],
+            totalCount: 10,
+            totalPages: 2,
+        };
+        mockGetCoupons.mockResolvedValue(response);
+        const result = yield (0, Coupon_service_1.getCouponsS)({
+            pageSize: "5",
+            currentPage: "2",
+        });
+        (0, vitest_1.expect)(mockGetCoupons).toHaveBeenCalledWith(5, 5, "all");
+        (0, vitest_1.expect)(result).toEqual(Object.assign(Object.assign({}, response), { currentPage: 2 }));
+    }));
+    (0, vitest_1.it)("should pass isActive filter correctly", () => __awaiter(void 0, void 0, void 0, function* () {
+        const response = {
+            coupons: [couponData],
+            totalCount: 1,
+            totalPages: 1,
+        };
+        mockGetCoupons.mockResolvedValue(response);
+        const result = yield (0, Coupon_service_1.getCouponsS)({
+            isActive: "true",
+        });
+        (0, vitest_1.expect)(mockGetCoupons).toHaveBeenCalledWith(0, 4, "true");
+        (0, vitest_1.expect)(result.currentPage).toBe(1);
+    }));
+    (0, vitest_1.it)("should handle empty coupons array", () => __awaiter(void 0, void 0, void 0, function* () {
+        const response = {
+            coupons: [],
+            totalCount: 0,
+            totalPages: 0,
+        };
+        mockGetCoupons.mockResolvedValue(response);
+        const result = yield (0, Coupon_service_1.getCouponsS)({});
+        (0, vitest_1.expect)(result).toEqual(Object.assign(Object.assign({}, response), { currentPage: 1 }));
     }));
     (0, vitest_1.it)("should pass repository error", () => __awaiter(void 0, void 0, void 0, function* () {
         const error = new Error("Database Error");
         mockGetCoupons.mockRejectedValue(error);
-        yield (0, vitest_1.expect)((0, Coupon_service_1.getCouponsS)()).rejects.toBe(error);
+        yield (0, vitest_1.expect)((0, Coupon_service_1.getCouponsS)({})).rejects.toBe(error);
     }));
 });
 // =====================================

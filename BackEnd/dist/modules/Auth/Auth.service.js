@@ -21,8 +21,7 @@ const Auth_repo_1 = require("./Auth.repo");
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const uploadToCloudinary_1 = require("../../utils/uploadToCloudinary");
 const cloudinaryconfig_1 = __importDefault(require("../../config/cloudinaryconfig"));
-const emailVerification_service_1 = require("../EmailVerification/emailVerification.service");
-const sendEmail_1 = require("../../utils/sendEmail");
+const createEmail_1 = require("../../utils/createEmail");
 const S_register = (user, file) => __awaiter(void 0, void 0, void 0, function* () {
     const checkUserE = yield (0, Auth_repo_1.findUser)(user.email);
     if (checkUserE) {
@@ -46,11 +45,7 @@ const S_register = (user, file) => __awaiter(void 0, void 0, void 0, function* (
         throw error;
     }
     const newUser = yield (0, Auth_repo_1.R_register)(user);
-    const rawToken = yield (0, emailVerification_service_1.createEmailVerificationS)(newUser.id);
-    const verificationUrl = `${process.env.FRONTEND_URL}verify-email?token=${rawToken}`;
-    const emailTemp = `<p>Please click the link below to verify your email address:</p>
-  <a href="${verificationUrl}">${verificationUrl}</a>`;
-    yield (0, sendEmail_1.SendEmailS)(user.email, "Verify Your Email", emailTemp);
+    yield (0, createEmail_1.createEmail)(newUser.id, newUser.email);
     return {
         newUser,
     };
@@ -61,12 +56,13 @@ const S_login = (user) => __awaiter(void 0, void 0, void 0, function* () {
     if (!existUser) {
         throw new errorClass_1.default("Invalid Credentials", 400, responseStatus_1.responseStatus.FAILED);
     }
-    if (existUser.verified === false) {
-        throw new errorClass_1.default("Email Not Verified", 400, responseStatus_1.responseStatus.FAILED);
-    }
     const checkPass = yield bcrypt_1.default.compare(user.password, existUser.password);
     if (!checkPass) {
         throw new errorClass_1.default("Invalid Credentials", 400, responseStatus_1.responseStatus.FAILED);
+    }
+    if (existUser.verified === false) {
+        yield (0, createEmail_1.createEmail)(existUser.id, existUser.email);
+        throw new errorClass_1.default("Your email is not verified. A new verification email has been sent. Please check your inbox", 400, responseStatus_1.responseStatus.FAILED);
     }
     const accessToken = (0, tokenCreation_1.TokenCreation)({ id: existUser.id, email: existUser.email, role: existUser.role }, "60m");
     const refreshToken = (0, tokenCreation_1.TokenCreation)({ id: existUser.id, email: existUser.email, role: existUser.role }, "7d");

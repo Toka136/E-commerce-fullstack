@@ -12,11 +12,19 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.findVerificationToken = exports.createEmailVerification = void 0;
 const prisma_1 = require("../../config/prisma");
 const createEmailVerification = (userId, tokenHash) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.emailVerification.create({
-        data: {
-            userId,
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    return yield prisma_1.prisma.emailVerification.upsert({
+        where: {
+            userId: userId
+        },
+        update: {
             tokenHash,
-            expiresAt: new Date(Date.now() + 15 * 60 * 1000)
+            expiresAt
+        },
+        create: {
+            userId: userId,
+            tokenHash,
+            expiresAt
         }
     });
 });

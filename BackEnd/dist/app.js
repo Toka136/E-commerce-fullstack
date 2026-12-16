@@ -76,6 +76,7 @@ app.use((req, res) => {
     });
 });
 app.use((err, req, res, next) => {
+    console.log("message", err.message);
     res.status(err.statusCode || 500).json({
         status: err.statusText || responseStatus_1.responseStatus.FAILED,
         statusCode: err.statusCode || 500,
