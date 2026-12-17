@@ -66,12 +66,13 @@ export default async function PaymentDetails({ params }: Params) {
           </div>
         )}
 
-        {payment.expireDate && (
+        {/* {payment.expireDate && (
           <p className="mt-6 text-sm text-red-500">
             Payment expires at:{" "}
-            {new Date(payment.expireDate).toLocaleString("en-EG")}
+            {new Date(payment.expireDate).toISOString()}
+            {new Date(payment.expireDate).toLocaleString("en-EG", )}
           </p>
-        )}
+        )} */}
 
         <p className="mt-6 text-sm text-gray-500">
           Your order status will be updated automatically after successful
