@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://e-commerce-fullstack-orpin-nu.vercel.app/api/:path*"
+        destination: `${process.env.API_URL}:path*`
       },
     ];
   },
