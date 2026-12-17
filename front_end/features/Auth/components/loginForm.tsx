@@ -12,8 +12,8 @@ export const LoginForm = () => {
   const { handleLogin } = useLogin();
   const loginFrmik = useFormik<loginInputT>({
     initialValues: {
-      email: "",
-      password: "",
+      email: "admin@gmail.com",
+      password: "toka@123T",
     },
     validationSchema: loginSchema,
     onSubmit: handleLogin,
