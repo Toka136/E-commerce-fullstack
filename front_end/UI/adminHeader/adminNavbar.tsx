@@ -40,7 +40,7 @@ export default function AdminNavbar({
 
         {/* Right: notifications + profile */}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <button
+          {/* <button
             type="button"
             onClick={onNotificationClick}
             aria-label={`Notifications, ${notificationsCount} unread`}
@@ -52,10 +52,10 @@ export default function AdminNavbar({
                 {notificationsCount > 9 ? "9+" : notificationsCount}
               </span>
             )}
-          </button>
+          </button> */}
 
           {/* Divider */}
-          <span className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" />
+          {/* <span className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" /> */}
 
           {/* Profile */}
           <div className="flex items-center gap-3 pl-1">
