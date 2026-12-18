@@ -32,7 +32,8 @@ export const fawaterakPaidWebhookController = async (
     await paidWebHookS(
     payload.order_id,
     data.transaction_key,
-    Number(data.paidAmount)
+    Number(data.paidAmount),
+    payload.transaction_id
     );
 
     return res.status(200).json({
@@ -81,7 +82,8 @@ export const fawaterakFailedWebhookController = async (
     await failedWebHookS(
     payload.order_id,
     data.transaction_key,
-    Number(data.amount)
+    Number(data.amount),
+    payload.transaction_id
     );
 
     return res.status(200).json({

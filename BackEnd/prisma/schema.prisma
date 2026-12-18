@@ -228,10 +228,11 @@ model OrderItem {
 }
 
 model Payment {
-  id         String    @id @default(uuid())
-  orderId    String
-  order      Order     @relation(fields: [orderId], references: [id])
-  expireDate DateTime?
+  id             String    @id @default(uuid())
+  orderId        String
+  transaction_id Int?      @default(0)
+  order          Order     @relation(fields: [orderId], references: [id])
+  expireDate     DateTime?
 
   provider      String @default("FAWATERAK")
   paymentMethod Int
@@ -290,6 +291,10 @@ enum paymentFawaterakStatus {
   COMPLETED
   FAILED
   EXPIRED
+  REFUND_PENDING
+  REFUND_REQUESTED
+  REFUNDED
+  REFUND_FAILED
 }
 
 enum orderStatus {

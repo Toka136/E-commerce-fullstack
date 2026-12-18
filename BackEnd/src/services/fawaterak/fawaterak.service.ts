@@ -10,7 +10,13 @@ import { responseStatus } from "../../utils/responseStatus";
 import { prisma } from "../../config/prisma";
 
 const TOKEN_CACHE_KEY = "fawaterak:access_token";
-
+const HANDLED_STATUSES = [
+  "COMPLETED",
+  "REFUND_PENDING",
+  "REFUND_REQUESTED",
+  "REFUNDED",
+  "REFUND_FAILED",
+];
 export const getFawaterakAccessToken = async () => {
   // 1. Check Redis first
   const cachedToken = await redis.get(TOKEN_CACHE_KEY);
@@ -93,10 +99,13 @@ export const createFawaterakTransaction = async (
 export const paidWebHookS = async (
   orderId: string,
   transactionKey: string,
-  orderAmount: number
+  orderAmount: number,
+  transaction_id:number,
+
 ) => {
-  return await prisma.$transaction(async (transaction) => {
+  const result= await prisma.$transaction(async (transaction) => {
     console.log("orderIdFawaterak",orderId)
+        await transaction.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
     // 1. Find Order
     const order = await findOrderById(orderId, transaction);
 
@@ -123,14 +132,10 @@ export const paidWebHookS = async (
     }
 
     // 3. Idempotency Check
-    if (payment.status === "COMPLETED") {
-      return order;
+     if (HANDLED_STATUSES.includes(payment.status)) {
+      return { order, payment, shouldRefund: false };
     }
-    if (order.paymentStatus === "COMPLETED") {
-  return order;
-}
-
-    // 4. Validate Amount
+     // 4. Validate Amount
     const expectedAmount = Math.round(
       Number(order.totalPrice) * 100
     );
@@ -140,8 +145,7 @@ export const paidWebHookS = async (
     const paymentAmount = Math.round(
       Number(payment.amount) * 100
     );
-
-    if (
+       if (
       expectedAmount !== receivedAmount ||
       paymentAmount !== receivedAmount
     ) {
@@ -151,6 +155,15 @@ export const paidWebHookS = async (
         responseStatus.FAILED
       );
     }
+    if (order.paymentStatus === "COMPLETED") {
+      await changePaymentStatus(
+        payment.intentKey!,
+        "REFUND_PENDING", 
+        transaction,
+        transaction_id,
+      );
+  return { order, payment, shouldRefund: true };
+   }
 
     // 5. Update Order & Payment
     await updateOrderPaymentStatus(
@@ -168,17 +181,25 @@ export const paidWebHookS = async (
     await changePaymentStatus(
       payment.intentKey!,
       "COMPLETED",
-      transaction
+      transaction,
+      transaction_id,
     );
 
-    return order;
+     return { order, payment, shouldRefund: false };
   });
+  if (result.shouldRefund) {
+    // await processRefund(result.payment.intentKey!);
+  }
+
+  return result.order;
+
 };
 
 export const failedWebHookS = async (
   orderId: string,
   transactionKey: string,
-  orderAmount: number
+  orderAmount: number,
+  transaction_id:number
 ) => {
   return await prisma.$transaction(async (transaction) => {
     console.log("orderIdFawaterak",orderId)
@@ -253,7 +274,8 @@ export const failedWebHookS = async (
     await changePaymentStatus(
       payment.intentKey!,
       "FAILED",
-      transaction
+      transaction,
+      transaction_id,
     );
 
     return order;

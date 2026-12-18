@@ -40,12 +40,14 @@ export const getPaymentByIntentKey=async(intentKey:string,tx:Prisma.TransactionC
 export const changePaymentStatus = async (
   intentKey: string,
   paymentStatus: paymentStatus,
-  tx: Prisma.TransactionClient = prisma
+  tx: Prisma.TransactionClient = prisma,
+  transactionId?:number,
 ) => {
   return await tx.payment.update({
     where: { intentKey },
     data: {
       status: paymentStatus,
+      transaction_id:transactionId??0
     },
   });
 };
