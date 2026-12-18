@@ -51,3 +51,10 @@ export type OrderWithRelations = Prisma.OrderGetPayload<{
     user: true;
   };
 }>;
+export interface PaymentProviderResult {
+  intentKey: string;
+  paymentUrl?: string;
+  systemReference?: string;
+  isoQr?: string;
+  expireDate: Date;
+}

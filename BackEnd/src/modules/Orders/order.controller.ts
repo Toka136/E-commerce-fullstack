@@ -1,7 +1,8 @@
 import { NextFunction, Request, Response } from "express"
 import appError from "../../utils/errorClass"
 import { responseStatus } from "../../utils/responseStatus"
-import { cancelOrderS, changeOrderStatusS, createOrderS, getOrderS, getOrdersS, payOrderS } from "./order.service"
+import { cancelOrderS, changeOrderStatusS, createOrderS, getOrderS, getOrdersS } from "./order.service"
+import { payOrderS } from "../Payment/payment.service"
 
 export const createOrderC=async(req:Request,res:Response,next:NextFunction)=>{
     try{

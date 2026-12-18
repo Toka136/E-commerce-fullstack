@@ -11,10 +11,28 @@ export const prepareFawaterakPayload = (
  
   const user = order.user;
   const address = order.orderShippingAddress;
-  console.log(" successUrl"," process.env.FAWATERAK_SUCCESS_URL!.trim()")
-  console.log(" failUrl"," process.env.FAWATERAK_FAIL_URL!.trim()")
-  console.log(" pendingUrl"," process.env.FAWATERAK_PENDING_URL!.trim()")
-  console.log(" backUrl"," process.env.FAWATERAK_BACK_URL!.trim()")
+  const dueDate = new Date(Date.now() + 15 * 60 * 1000);
+
+  const formattedDueDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dueDate);
+
+  const formattedTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(dueDate);
+
+  const due_date = `${formattedDueDate} ${formattedTime}`;
+  // console.log(" successUrl"," process.env.FAWATERAK_SUCCESS_URL!.trim()")
+  // console.log(" failUrl"," process.env.FAWATERAK_FAIL_URL!.trim()")
+  // console.log(" pendingUrl"," process.env.FAWATERAK_PENDING_URL!.trim()")
+  // console.log(" backUrl"," process.env.FAWATERAK_BACK_URL!.trim()")
   if (!address) {
     throw new appError(
       "Shipping Address Not Found",
@@ -98,5 +116,6 @@ export const prepareFawaterakPayload = (
   },
 
     lang: "en",
+    due_date
   };
 };

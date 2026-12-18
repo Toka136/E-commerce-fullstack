@@ -15,6 +15,7 @@ import {prisma} from "../../config/prisma"
 import { createPayment, deletePayment, expirePayment, expirePendingPayments, findActivePendingPayment, getPaymentByOrderId } from "../Payment/Payment.repo";
 import { paymentI } from "../Payment/Payment.type";
 import { prepareFawaterakPayload } from "./helper/prepareFawaterakPayload";
+import { payWFawaterak } from "../fawaterak/fawaterak.service";
 
 
 export const createOrderWithoutPayS=async(id:string,idempotencyKey:string,address:ShippingAddressI,paymentMethod:paymentMethod,tx?:Prisma.TransactionClient)=>{
@@ -284,104 +285,4 @@ export const createOrderS = async (
   });
 
   return order;
-};
-export const payOrderS = async (
-  orderId: string,
-  paymentMethodNumber: number,
-  userId: string
-) => {
-  const allowedPaymentMethods = [2, 3, 4];
-  console.log("paymentMethodNumber", paymentMethodNumber);
-if (!allowedPaymentMethods.includes(paymentMethodNumber)) {
-  throw new appError(
-    "Invalid payment method",
-    400,
-    responseStatus.FAILED
-  );
-}
-  const order = await findOrderById(orderId);
-  if(!order){
-    throw new appError("Order Not Found",404,responseStatus.FAILED)
-  }
-  if(order.userId!==userId){
-    throw new appError("You are not authorized to view this order",403,responseStatus.FAILED)
-  }
-  if(order.paymentMethod!=="ONLINE"){
-    throw new appError("Payment method is not online",400,responseStatus.FAILED)
-  }
-  if(order.paymentStatus==="COMPLETED"){
-    throw new appError("Order is already paid",400,responseStatus.FAILED)
-  }
-  if(order.orderStatus==="CANCELLED"){
-    throw new appError("Order is already cancelled",400,responseStatus.FAILED)
-  }
-  if(order.orderStatus==="DELIVERED"){
-    throw new appError("Order is already delivered",400,responseStatus.FAILED)
-  }
- 
-  await expirePendingPayments(order.id);
- const existingPayment = await findActivePendingPayment(order.id);
-
-if (existingPayment) {
-  if (existingPayment.paymentMethod !== paymentMethodNumber) {
-    throw new appError(
-      "You already have an active payment attempt using another payment method",
-      409,
-      responseStatus.FAILED
-    );
-  }
-
-  return existingPayment
-}
-
-  const payload = prepareFawaterakPayload(
-    order,
-    paymentMethodNumber
-  );
-  const result = await createFawaterakTransaction(payload);
-
-  if (result.status !== "success") {
-    throw new appError(
-      "Failed to initiate payment",
-      400,
-      responseStatus.FAILED
-    );
-  }
-
-  const paymentData: paymentI = {
-    orderId: order.id,
-    amount: order.totalPrice,
-    provider: "FAWATERAK",
-    paymentMethod: paymentMethodNumber,
-    status: "PENDING",
-    intentKey: result.data.intent_key,
-  };
-
-  if (
-    "payment_data" in result.data &&
-    "redirectTo" in result.data.payment_data
-  ) {
-    paymentData.paymentUrl =
-      result.data.payment_data.redirectTo;
-  }
-
-    if (
-    "payment_data" in result.data &&
-    "systemReference" in result.data.payment_data
-  ) {
-    paymentData.systemReference = String(
-      result.data.payment_data.systemReference
-    );
-
-    paymentData.isoQr = result.data.payment_data.isoQr;
-  }
-
-  
-  const expireDate =  new Date(Date.now() + result.data.expires_in * 1000);
-
-paymentData.expireDate = expireDate;
-  console.log("Payment Data:", paymentData);
-  const payment = await createPayment(paymentData);
-
-  return payment
 };
