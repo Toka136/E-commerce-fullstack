@@ -25,7 +25,8 @@ export interface ShippingAddressI {
   mobile: string;
 }
 export type paymentMethod= "COD" | "ONLINE";
-export type paymentStatus="PENDING" | "COMPLETED" | "FAILED" | "REFUNDED"|"REFUND_FAILED"|"REFUND_PENDING" | "REFUND_REQUESTED";
+export type paymentStatus="PENDING" | "COMPLETED" | "FAILED" ;
+export type paymentFawaterakStatus="PENDING" | "COMPLETED" | "FAILED" | "REFUNDED"|"REFUND_FAILED"|"REFUND_PENDING" | "REFUND_REQUESTED";
 export type orderStatus="PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 export interface OrderI {
   userId: string;

@@ -53,6 +53,12 @@ export interface FawaterakTransactionPayload {
   list_style?: string;
   lang?: string;
   mobileWalletNumber?: string;
+
+}
+export interface FawaterakTransactionPayloadWDate {
+  returnedData:FawaterakTransactionPayload,
+
+expireDate:Date
 }
 interface FawaterakBaseResponse {
   status: "success";

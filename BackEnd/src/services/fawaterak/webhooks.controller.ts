@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { failedWebHookS, paidWebHookS } from "./fawaterak.service";
 import { verifyFailedWebhook, verifyPaidWebhook } from "./utils/fawaterakHashes";
+import { failedWebHookS, paidWebHookS } from "./webHooksService";
 
 
 export const fawaterakPaidWebhookController = async (

@@ -1,6 +1,7 @@
+import { Prisma } from "../../generated/prisma/client"
+import { payWFawaterak } from "../../services/fawaterak/fawaterak.service"
 import appError from "../../utils/errorClass"
 import { responseStatus } from "../../utils/responseStatus"
-import { payWFawaterak } from "../fawaterak/fawaterak.service"
 import { findOrderById } from "../Orders/order.repo"
 import { createPayment, expirePendingPayments, findActivePendingPayment, getPaymentById } from "./Payment.repo"
 import { paymentI } from "./Payment.type"
@@ -87,7 +88,14 @@ if (sameMethod && sameProvider) {
     status: "PENDING",
     ...result
   };
-  const payment = await createPayment(paymentData);
+   try {
+      return await createPayment(paymentData);
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        const existing = await findActivePendingPayment(order.id);
+        if (existing) return existing;
+      }
+      throw e;
+    }
 
-  return payment
 };

@@ -1,5 +1,5 @@
 import { prisma } from "../../config/prisma";
-import { Prisma } from "../../generated/prisma/client";
+import { paymentFawaterakStatus, Prisma } from "../../generated/prisma/client";
 import { paymentStatus } from "../Orders/order.types";
 import { paymentI } from "./Payment.type";
 
@@ -39,7 +39,7 @@ export const getPaymentByIntentKey=async(intentKey:string,tx:Prisma.TransactionC
 }
 export const changePaymentStatus = async (
   intentKey: string,
-  paymentStatus: paymentStatus,
+  paymentStatus: paymentFawaterakStatus,
   tx: Prisma.TransactionClient = prisma,
   transactionId?:number,
 ) => {

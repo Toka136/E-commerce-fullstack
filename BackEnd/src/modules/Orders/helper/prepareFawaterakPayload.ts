@@ -1,5 +1,6 @@
 import { OrderItem } from "../../../generated/prisma/client";
-import { FawaterakTransactionPayload } from "../../../Types/fawaterakTypes";
+import { formatCairoDate } from "../../../services/fawaterak/utils/DateFromate";
+import { FawaterakTransactionPayload, FawaterakTransactionPayloadWDate } from "../../../Types/fawaterakTypes";
 import appError from "../../../utils/errorClass";
 import { responseStatus } from "../../../utils/responseStatus";
 import { OrderWithRelations } from "../order.types";
@@ -7,28 +8,13 @@ import { OrderWithRelations } from "../order.types";
 export const prepareFawaterakPayload = (
   order: OrderWithRelations,
   paymentMethodId: number
-): FawaterakTransactionPayload => {
+): FawaterakTransactionPayloadWDate => {
  
   const user = order.user;
   const address = order.orderShippingAddress;
-  const dueDate = new Date(Date.now() + 15 * 60 * 1000);
-
-  const formattedDueDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Cairo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(dueDate);
-
-  const formattedTime = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).format(dueDate);
-
-  const due_date = `${formattedDueDate} ${formattedTime}`;
+  const expireDate = new Date(Date.now() + 15 * 60 * 1000);
+  const due_date = formatCairoDate(expireDate);
+ 
   // console.log(" successUrl"," process.env.FAWATERAK_SUCCESS_URL!.trim()")
   // console.log(" failUrl"," process.env.FAWATERAK_FAIL_URL!.trim()")
   // console.log(" pendingUrl"," process.env.FAWATERAK_PENDING_URL!.trim()")
@@ -69,9 +55,10 @@ export const prepareFawaterakPayload = (
    
 
   return {
-    payment_method_id: paymentMethodId,
+   returnedData:{
+     payment_method_id: paymentMethodId,
     cartTotal: Number(
-  order.subtotal.plus(order.shippingCost).toFixed(2)),
+    order.subtotal.plus(order.shippingCost).toFixed(2)),
     currency: "EGP",
 
     customer: {
@@ -116,6 +103,8 @@ export const prepareFawaterakPayload = (
   },
 
     lang: "en",
-    due_date
+    due_date:due_date
+   },
+   expireDate
   };
 };
