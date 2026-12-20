@@ -89,7 +89,6 @@ interface WalletPaymentResponse extends FawaterakBaseResponse {
     payment_data: {
       systemReference: number;
       isoQr: string;
-      referenceNumber:string
     };
   };
 }

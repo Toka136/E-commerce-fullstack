@@ -357,29 +357,22 @@ if (existingPayment) {
     intentKey: result.data.intent_key,
   };
 
-  if (
-    "payment_data" in result.data &&
-    "redirectTo" in result.data.payment_data
-  ) {
+  if ( "payment_data" in result.data && "redirectTo" in result.data.payment_data) {
     paymentData.paymentUrl =
       result.data.payment_data.redirectTo;
   }
 
-    if (
-    "payment_data" in result.data &&
-    "systemReference" in result.data.payment_data
-  ) {
+    if ( "payment_data" in result.data && "systemReference" in result.data.payment_data) {
     paymentData.systemReference = String(
       result.data.payment_data.systemReference
     );
-    if ("referenceNumber" in paymentData) {
-     paymentData.referenceNumber = String(
-    result.data.payment_data.referenceNumber
-    );
-}
+   
 
     paymentData.isoQr = result.data.payment_data.isoQr;
   }
+  if ( "payment_data" in result.data && "referenceNumber" in result.data.payment_data) {
+     paymentData.referenceNumber = String(result.data.payment_data.referenceNumber);
+}
 
   
   const expireDate =  new Date(Date.now() + result.data.expires_in * 1000);
