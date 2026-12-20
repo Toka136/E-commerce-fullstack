@@ -372,6 +372,11 @@ if (existingPayment) {
     paymentData.systemReference = String(
       result.data.payment_data.systemReference
     );
+    if ("referenceNumber" in paymentData) {
+     paymentData.referenceNumber = String(
+    result.data.payment_data.referenceNumber
+    );
+}
 
     paymentData.isoQr = result.data.payment_data.isoQr;
   }

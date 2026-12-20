@@ -1,5 +1,12 @@
+# Build
+dist/
+**/dist/
+
 node_modules
-# Keep environment variables out of version control
+
+# Environment variables
 .env
+.env.*
+!.env.example
 
 /src/generated/prisma
