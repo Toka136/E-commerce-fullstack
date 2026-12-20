@@ -1,12 +1,11 @@
 import { NextFunction ,Request,Response} from "express";
 import { AsyncFunction } from "../Types/middleWareType";
-const Wrapper=(asyncFunction:AsyncFunction)=>{
-    return(req:Request,res:Response,next:NextFunction)=>{
-        try{
-            asyncFunction(req,res,next)
-        }catch(err){
-            next(err)
-        }
+const Wrapper = (fn: AsyncFunction) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await fn(req, res, next)
+    } catch (err) {
+      next(err)
     }
-}
+  }
 export default  Wrapper

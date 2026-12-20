@@ -12,10 +12,8 @@ import { recalculateOrderCoupon } from "./helper/recalculateOrderCoupon";
 import { cancelOrder, createOrder, findOrderById, findOrderByIdempotencyKey, getOrders, getOrdersByUserId, updateOrderPaymentStatus, updateOrderStatus } from "./order.repo";
 import { OrderI, OrderItemI, orderQueryI, OrderWithRelations, ShippingAddressI } from "./order.types";
 import {prisma} from "../../config/prisma"
-import { createPayment, deletePayment, expirePayment, expirePendingPayments, findActivePendingPayment, getPaymentByOrderId } from "../Payment/Payment.repo";
-import { paymentI } from "../Payment/Payment.type";
-import { prepareFawaterakPayload } from "./helper/prepareFawaterakPayload";
-import { payWFawaterak } from "../fawaterak/fawaterak.service";
+import { getPaymentByOrderId } from "../Payment/Payment.repo";
+
 
 
 export const createOrderWithoutPayS=async(id:string,idempotencyKey:string,address:ShippingAddressI,paymentMethod:paymentMethod,tx?:Prisma.TransactionClient)=>{

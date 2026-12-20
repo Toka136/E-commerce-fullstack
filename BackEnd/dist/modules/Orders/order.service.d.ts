@@ -348,20 +348,4 @@ export declare const createOrderS: (id: string, address: ShippingAddressI, payme
     paymentProviderMethodId: number | null;
     idempotencyKey: string | null;
 }>;
-export declare const payOrderS: (orderId: string, paymentMethodNumber: number, userId: string) => Promise<{
-    id: string;
-    createdAt: Date;
-    updatedAt: Date;
-    paymentMethod: number;
-    expireDate: Date | null;
-    provider: string;
-    intentKey: string | null;
-    paymentUrl: string | null;
-    referenceNumber: string | null;
-    systemReference: string | null;
-    isoQr: string | null;
-    amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
-    orderId: string;
-}>;
 //# sourceMappingURL=order.service.d.ts.map

@@ -56,6 +56,7 @@ export interface PaymentProviderResult {
   intentKey: string;
   paymentUrl?: string;
   systemReference?: string;
+  referenceNumber?:string;
   isoQr?: string;
   expireDate: Date;
 }

@@ -16,6 +16,7 @@ exports.C_authMe = exports.C_refreshToken = exports.C_logout = exports.C_login =
 const Auth_service_1 = require("./Auth.service");
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
+const authCookies_1 = require("./utils/authCookies");
 const C_register = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const user = yield (0, Auth_service_1.S_register)(req.body, req.file);
@@ -32,20 +33,8 @@ const C_register = (req, res, next) => __awaiter(void 0, void 0, void 0, functio
 exports.C_register = C_register;
 const C_login = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        console.log("req.body", req.body);
         const user = yield (0, Auth_service_1.S_login)(req.body);
-        res.cookie("accessToken", user.accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
-        res.cookie("refreshToken", user.refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+        (0, authCookies_1.setAuthCookies)(res, user);
         res.status(200).json({
             status: "success",
             message: "User Logged In Successfully",
@@ -74,21 +63,10 @@ exports.C_logout = C_logout;
 const C_refreshToken = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const user = yield (0, Auth_service_1.S_refreshToken)(req.cookies.refreshToken);
-        res.cookie("accessToken", user.accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            maxAge: 1 * 24 * 60 * 60 * 1000
-        });
-        res.cookie("refreshToken", user.refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+        (0, authCookies_1.setAuthCookies)(res, user);
         res.status(200).json({
             status: "success",
-            message: "User Logged In Successfully",
+            message: "token  refreshed Successfully",
             data: user
         });
     }

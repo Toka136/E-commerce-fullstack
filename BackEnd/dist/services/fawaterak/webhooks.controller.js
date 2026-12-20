@@ -10,8 +10,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.fawaterakFailedWebhookController = exports.fawaterakPaidWebhookController = void 0;
-const fawaterak_service_1 = require("./fawaterak.service");
 const fawaterakHashes_1 = require("./utils/fawaterakHashes");
+const webHooksService_1 = require("./webHooksService");
 const fawaterakPaidWebhookController = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const data = req.body;
@@ -28,7 +28,7 @@ const fawaterakPaidWebhookController = (req, res) => __awaiter(void 0, void 0, v
             });
         }
         const payload = JSON.parse(data.pay_load);
-        yield (0, fawaterak_service_1.paidWebHookS)(payload.order_id, data.transaction_key, Number(data.paidAmount));
+        yield (0, webHooksService_1.paidWebHookS)(payload.order_id, data.transaction_key, Number(data.paidAmount), payload.transaction_id);
         return res.status(200).json({
             received: true,
         });
@@ -59,7 +59,7 @@ const fawaterakFailedWebhookController = (req, res) => __awaiter(void 0, void 0,
             });
         }
         const payload = JSON.parse(data.pay_load);
-        yield (0, fawaterak_service_1.failedWebHookS)(payload.order_id, data.transaction_key, Number(data.amount));
+        yield (0, webHooksService_1.failedWebHookS)(payload.order_id, data.transaction_key, Number(data.amount), payload.transaction_id);
         return res.status(200).json({
             received: true,
         });

@@ -7,64 +7,28 @@ import { loginBody, UserData } from "./Auth.types"
 import bcrypt from "bcrypt"
 import { uploadToCloudinary } from "../../utils/uploadToCloudinary"
 import cloudinary from "../../config/cloudinaryconfig"
-import { createEmailVerificationS } from "../EmailVerification/emailVerification.service"
-import { SendEmailS } from "../../utils/sendEmail"
+
 import { createEmail } from "../../utils/createEmail"
+import { hashPassword, issueTokens, uploadUserImage } from "./utils/authUtils"
 
 
-export const S_register = async (
-  user: UserData,
-  file?: Express.Multer.File
-) => {
-  const checkUserE = await findUser(user.email);
-
-  if (checkUserE) {
-    throw new appError(
-      "User Already Exists",
-      400,
-      responseStatus.FAILED
-    );
+export const S_register = async (data: UserData, file?: Express.Multer.File) => {
+  if (await findUser(data.email)) {
+    throw new appError("User Already Exists", 400, responseStatus.FAILED)
   }
 
-  const salt = await bcrypt.genSalt(10);
-  const newPass = await bcrypt.hash(user.password, salt);
-  user.password = newPass;
-
-  let uploadedImage;
+  const password = await hashPassword(data.password)
+  const imageData = file ? await uploadUserImage(file) : undefined
 
   try {
-    if (file) {
-      uploadedImage = await uploadToCloudinary(
-        file.buffer,
-        "users"
-      );
-
-      user.image = uploadedImage.secure_url;
-      user.imagePublicId = uploadedImage.publicid;
-    }
-
-   
-
-  
-
-  } catch (error) {
-
-    if (uploadedImage?.publicid) {
-      await cloudinary.uploader.destroy(
-        uploadedImage.publicid
-      );
-    }
-
-    throw error;
+    const newUser = await R_register({ ...data, password, ...imageData })
+    await createEmail(newUser.id, newUser.email)
+    return { newUser }
+  } catch (err) {
+    if (imageData) await cloudinary.uploader.destroy(imageData.imagePublicId)
+    throw err
   }
-   const newUser = await R_register(user);
-  await createEmail(newUser.id,newUser.email)
-
-    return {
-      newUser,
-    
-    };
-};
+}
 export const S_login=async(user:loginBody)=>{
     const existUser=await findUser(user.email)
     if(!existUser){
@@ -79,11 +43,7 @@ export const S_login=async(user:loginBody)=>{
        await createEmail(existUser.id,existUser.email)
         throw new appError("Your email is not verified. A new verification email has been sent. Please check your inbox",400,responseStatus.FAILED)
     }
-    const accessToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"15m")
-    const refreshToken=TokenCreation({id:existUser.id,email:existUser.email,role:existUser.role},"7d")
-    const returnedUser={newUser:existUser,accessToken,refreshToken}
-
-    return returnedUser
+    return { newUser: existUser, ...issueTokens(existUser) }
 }
 export const S_refreshToken=async(token:string)=>{
     if(!token){
@@ -97,10 +57,7 @@ export const S_refreshToken=async(token:string)=>{
       if(!user){
           throw new appError("User Not Found",400,responseStatus.FAILED)
       }
-      const accessToken=TokenCreation({id:user.id ,email:user.email,role:user.role},"15m")
-      const refreshToken=TokenCreation({id:user.id,email:user.email,role:user.role},"7d")
-      const returnedUser={newUser:user,accessToken,refreshToken}
-    return returnedUser
+     return { newUser: user, ...issueTokens(user) }
     
    
 }

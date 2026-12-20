@@ -16,39 +16,27 @@ exports.S_refreshToken = exports.S_login = exports.S_register = void 0;
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const responseStatus_1 = require("../../utils/responseStatus");
-const tokenCreation_1 = require("../../utils/tokenCreation");
 const Auth_repo_1 = require("./Auth.repo");
 const bcrypt_1 = __importDefault(require("bcrypt"));
-const uploadToCloudinary_1 = require("../../utils/uploadToCloudinary");
 const cloudinaryconfig_1 = __importDefault(require("../../config/cloudinaryconfig"));
 const createEmail_1 = require("../../utils/createEmail");
-const S_register = (user, file) => __awaiter(void 0, void 0, void 0, function* () {
-    const checkUserE = yield (0, Auth_repo_1.findUser)(user.email);
-    if (checkUserE) {
+const authUtils_1 = require("./utils/authUtils");
+const S_register = (data, file) => __awaiter(void 0, void 0, void 0, function* () {
+    if (yield (0, Auth_repo_1.findUser)(data.email)) {
         throw new errorClass_1.default("User Already Exists", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const salt = yield bcrypt_1.default.genSalt(10);
-    const newPass = yield bcrypt_1.default.hash(user.password, salt);
-    user.password = newPass;
-    let uploadedImage;
+    const password = yield (0, authUtils_1.hashPassword)(data.password);
+    const imageData = file ? yield (0, authUtils_1.uploadUserImage)(file) : undefined;
     try {
-        if (file) {
-            uploadedImage = yield (0, uploadToCloudinary_1.uploadToCloudinary)(file.buffer, "users");
-            user.image = uploadedImage.secure_url;
-            user.imagePublicId = uploadedImage.publicid;
-        }
+        const newUser = yield (0, Auth_repo_1.R_register)(Object.assign(Object.assign(Object.assign({}, data), { password }), imageData));
+        yield (0, createEmail_1.createEmail)(newUser.id, newUser.email);
+        return { newUser };
     }
-    catch (error) {
-        if (uploadedImage === null || uploadedImage === void 0 ? void 0 : uploadedImage.publicid) {
-            yield cloudinaryconfig_1.default.uploader.destroy(uploadedImage.publicid);
-        }
-        throw error;
+    catch (err) {
+        if (imageData)
+            yield cloudinaryconfig_1.default.uploader.destroy(imageData.imagePublicId);
+        throw err;
     }
-    const newUser = yield (0, Auth_repo_1.R_register)(user);
-    yield (0, createEmail_1.createEmail)(newUser.id, newUser.email);
-    return {
-        newUser,
-    };
 });
 exports.S_register = S_register;
 const S_login = (user) => __awaiter(void 0, void 0, void 0, function* () {
@@ -64,10 +52,7 @@ const S_login = (user) => __awaiter(void 0, void 0, void 0, function* () {
         yield (0, createEmail_1.createEmail)(existUser.id, existUser.email);
         throw new errorClass_1.default("Your email is not verified. A new verification email has been sent. Please check your inbox", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const accessToken = (0, tokenCreation_1.TokenCreation)({ id: existUser.id, email: existUser.email, role: existUser.role }, "60m");
-    const refreshToken = (0, tokenCreation_1.TokenCreation)({ id: existUser.id, email: existUser.email, role: existUser.role }, "7d");
-    const returnedUser = { newUser: existUser, accessToken, refreshToken };
-    return returnedUser;
+    return Object.assign({ newUser: existUser }, (0, authUtils_1.issueTokens)(existUser));
 });
 exports.S_login = S_login;
 const S_refreshToken = (token) => __awaiter(void 0, void 0, void 0, function* () {
@@ -82,10 +67,7 @@ const S_refreshToken = (token) => __awaiter(void 0, void 0, void 0, function* ()
     if (!user) {
         throw new errorClass_1.default("User Not Found", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const accessToken = (0, tokenCreation_1.TokenCreation)({ id: user.id, email: user.email, role: user.role }, "60m");
-    const refreshToken = (0, tokenCreation_1.TokenCreation)({ id: user.id, email: user.email, role: user.role }, "7d");
-    const returnedUser = { newUser: user, accessToken, refreshToken };
-    return returnedUser;
+    return Object.assign({ newUser: user }, (0, authUtils_1.issueTokens)(user));
 });
 exports.S_refreshToken = S_refreshToken;
 //# sourceMappingURL=Auth.service.js.map

@@ -16,6 +16,7 @@ exports.cancelOrderC = exports.changeOrderStatusC = exports.getOrderC = exports.
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
 const order_service_1 = require("./order.service");
+const payment_service_1 = require("../Payment/payment.service");
 const createOrderC = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
@@ -49,7 +50,7 @@ const payOrderC = (req, res, next) => __awaiter(void 0, void 0, void 0, function
         if (!id || !userId) {
             throw new errorClass_1.default("id and userId is required", 400, responseStatus_1.responseStatus.FAILED);
         }
-        const result = yield (0, order_service_1.payOrderS)(id, req.body.onlinePaymentMethod, userId);
+        const result = yield (0, payment_service_1.payOrderS)(id, req.body.onlinePaymentMethod, userId);
         res.status(200).json({
             status: "success",
             message: "initiate Order payment Successfully",

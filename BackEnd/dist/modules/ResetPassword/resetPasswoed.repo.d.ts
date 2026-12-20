@@ -16,4 +16,5 @@ export declare const deletePasswordResetToken: (tokenId: string) => Promise<{
     tokenHash: string;
     expiresAt: Date;
 }>;
+export declare const resetPasswordTransaction: (userId: string, newPassword: string, tokenId: string) => Promise<void>;
 //# sourceMappingURL=resetPasswoed.repo.d.ts.map

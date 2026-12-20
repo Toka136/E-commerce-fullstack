@@ -1,5 +1,5 @@
 import { loginBody, UserData } from "./Auth.types";
-export declare const S_register: (user: UserData, file?: Express.Multer.File) => Promise<{
+export declare const S_register: (data: UserData, file?: Express.Multer.File) => Promise<{
     newUser: {
         email: string;
         id: string;
@@ -14,6 +14,8 @@ export declare const S_register: (user: UserData, file?: Express.Multer.File) =>
     };
 }>;
 export declare const S_login: (user: loginBody) => Promise<{
+    accessToken: string;
+    refreshToken: string;
     newUser: {
         email: string;
         id: string;
@@ -26,10 +28,10 @@ export declare const S_login: (user: loginBody) => Promise<{
         verified: boolean;
         lastActiveAt: Date;
     };
-    accessToken: string;
-    refreshToken: string;
 }>;
 export declare const S_refreshToken: (token: string) => Promise<{
+    accessToken: string;
+    refreshToken: string;
     newUser: {
         email: string;
         id: string;
@@ -42,7 +44,5 @@ export declare const S_refreshToken: (token: string) => Promise<{
         verified: boolean;
         lastActiveAt: Date;
     };
-    accessToken: string;
-    refreshToken: string;
 }>;
 //# sourceMappingURL=Auth.service.d.ts.map

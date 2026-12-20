@@ -24,6 +24,10 @@ export declare const paymentFawaterakStatus: {
     readonly COMPLETED: "COMPLETED";
     readonly FAILED: "FAILED";
     readonly EXPIRED: "EXPIRED";
+    readonly REFUND_PENDING: "REFUND_PENDING";
+    readonly REFUND_REQUESTED: "REFUND_REQUESTED";
+    readonly REFUNDED: "REFUNDED";
+    readonly REFUND_FAILED: "REFUND_FAILED";
 };
 export type paymentFawaterakStatus = (typeof paymentFawaterakStatus)[keyof typeof paymentFawaterakStatus];
 export declare const orderStatus: {

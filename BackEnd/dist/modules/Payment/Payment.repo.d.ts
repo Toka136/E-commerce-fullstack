@@ -1,11 +1,11 @@
-import { Prisma } from "../../generated/prisma/client";
-import { paymentStatus } from "../Orders/order.types";
+import { paymentFawaterakStatus, Prisma } from "../../generated/prisma/client";
 import { paymentI } from "./Payment.type";
 export declare const createPayment: (payment: paymentI) => Promise<{
     id: string;
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -14,7 +14,7 @@ export declare const createPayment: (payment: paymentI) => Promise<{
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 }>;
 export declare const getPaymentByIntentKey: (intentKey: string, tx: Prisma.TransactionClient) => Promise<{
@@ -22,6 +22,7 @@ export declare const getPaymentByIntentKey: (intentKey: string, tx: Prisma.Trans
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -30,14 +31,15 @@ export declare const getPaymentByIntentKey: (intentKey: string, tx: Prisma.Trans
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 } | null>;
-export declare const changePaymentStatus: (intentKey: string, paymentStatus: paymentStatus, tx?: Prisma.TransactionClient) => Promise<{
+export declare const changePaymentStatus: (intentKey: string, paymentStatus: paymentFawaterakStatus, tx?: Prisma.TransactionClient, transactionId?: number) => Promise<{
     id: string;
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -46,7 +48,7 @@ export declare const changePaymentStatus: (intentKey: string, paymentStatus: pay
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 }>;
 export declare const findActivePendingPayment: (orderId: string) => Promise<{
@@ -54,6 +56,7 @@ export declare const findActivePendingPayment: (orderId: string) => Promise<{
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -62,7 +65,7 @@ export declare const findActivePendingPayment: (orderId: string) => Promise<{
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 } | null>;
 export declare const expirePayment: (id: string) => Promise<{
@@ -70,6 +73,7 @@ export declare const expirePayment: (id: string) => Promise<{
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -78,7 +82,7 @@ export declare const expirePayment: (id: string) => Promise<{
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 }>;
 export declare const deletePayment: (id: string) => Promise<{
@@ -86,6 +90,7 @@ export declare const deletePayment: (id: string) => Promise<{
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -94,7 +99,7 @@ export declare const deletePayment: (id: string) => Promise<{
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 }>;
 export declare const expirePendingPayments: (orderId: string) => Promise<Prisma.BatchPayload>;
@@ -108,6 +113,7 @@ export declare const getPaymentById: (id: string) => Promise<({
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;
@@ -116,7 +122,7 @@ export declare const getPaymentById: (id: string) => Promise<({
     systemReference: string | null;
     isoQr: string | null;
     amount: import("@prisma/client-runtime-utils").Decimal;
-    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    status: paymentFawaterakStatus;
     orderId: string;
 }) | null>;
 export declare const getPaymentByOrderId: (orderId: string) => Promise<{

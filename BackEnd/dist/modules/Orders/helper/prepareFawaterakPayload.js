@@ -4,15 +4,18 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.prepareFawaterakPayload = void 0;
+const DateFromate_1 = require("../../../services/fawaterak/utils/DateFromate");
 const errorClass_1 = __importDefault(require("../../../utils/errorClass"));
 const responseStatus_1 = require("../../../utils/responseStatus");
 const prepareFawaterakPayload = (order, paymentMethodId) => {
     const user = order.user;
     const address = order.orderShippingAddress;
-    console.log(" successUrl", " process.env.FAWATERAK_SUCCESS_URL!.trim()");
-    console.log(" failUrl", " process.env.FAWATERAK_FAIL_URL!.trim()");
-    console.log(" pendingUrl", " process.env.FAWATERAK_PENDING_URL!.trim()");
-    console.log(" backUrl", " process.env.FAWATERAK_BACK_URL!.trim()");
+    const expireDate = new Date(Date.now() + 15 * 60 * 1000);
+    const due_date = (0, DateFromate_1.formatCairoDate)(expireDate);
+    // console.log(" successUrl"," process.env.FAWATERAK_SUCCESS_URL!.trim()")
+    // console.log(" failUrl"," process.env.FAWATERAK_FAIL_URL!.trim()")
+    // console.log(" pendingUrl"," process.env.FAWATERAK_PENDING_URL!.trim()")
+    // console.log(" backUrl"," process.env.FAWATERAK_BACK_URL!.trim()")
     if (!address) {
         throw new errorClass_1.default("Shipping Address Not Found", 400, responseStatus_1.responseStatus.FAILED);
     }
@@ -34,47 +37,51 @@ const prepareFawaterakPayload = (order, paymentMethodId) => {
         .filter(Boolean)
         .join(", ");
     return {
-        payment_method_id: paymentMethodId,
-        cartTotal: Number(order.subtotal.plus(order.shippingCost).toFixed(2)),
-        currency: "EGP",
-        customer: {
-            first_name: firstName,
-            last_name: lastName,
-            email: user.email,
-            phone,
-            address: customerAddress,
-            customer_number: user.id,
-            customer_unique_id: user.id,
-        },
-        cartItems: [
-            ...order.orderItems.map((item) => ({
-                name: item.titleAtPurchase,
-                price: Number(item.priceAtPurchase.toFixed(2)),
-                quantity: item.quantity,
-            })),
-            {
-                name: "Shipping",
-                price: Number(order.shippingCost.toFixed(2)),
-                quantity: 1,
+        returnedData: {
+            payment_method_id: paymentMethodId,
+            cartTotal: Number(order.subtotal.plus(order.shippingCost).toFixed(2)),
+            currency: "EGP",
+            customer: {
+                first_name: firstName,
+                last_name: lastName,
+                email: user.email,
+                phone,
+                address: customerAddress,
+                customer_number: user.id,
+                customer_unique_id: user.id,
             },
-        ],
-        pay_load: {
-            order_id: order.id,
-            customer_reference: user.id,
-            shipping: Number(order.shippingCost.toFixed(2)),
+            cartItems: [
+                ...order.orderItems.map((item) => ({
+                    name: item.titleAtPurchase,
+                    price: Number(item.priceAtPurchase.toFixed(2)),
+                    quantity: item.quantity,
+                })),
+                {
+                    name: "Shipping",
+                    price: Number(order.shippingCost.toFixed(2)),
+                    quantity: 1,
+                },
+            ],
+            pay_load: {
+                order_id: order.id,
+                customer_reference: user.id,
+                shipping: Number(order.shippingCost.toFixed(2)),
+            },
+            redirectionUrls: {
+                successUrl: process.env.FAWATERAK_SUCCESS_URL.trim(),
+                failUrl: process.env.FAWATERAK_FAIL_URL.trim(),
+                pendingUrl: process.env.FAWATERAK_PENDING_URL.trim(),
+                backUrl: process.env.FAWATERAK_BACK_URL.trim(),
+                webhookUrl: process.env.FAWATERAK_WEBHOOK_URL.trim(),
+            },
+            discountData: {
+                type: "literal",
+                value: Number(order.discountAmount.toFixed(2)),
+            },
+            lang: "en",
+            due_date: due_date
         },
-        redirectionUrls: {
-            successUrl: process.env.FAWATERAK_SUCCESS_URL.trim(),
-            failUrl: process.env.FAWATERAK_FAIL_URL.trim(),
-            pendingUrl: process.env.FAWATERAK_PENDING_URL.trim(),
-            backUrl: process.env.FAWATERAK_BACK_URL.trim(),
-            webhookUrl: process.env.FAWATERAK_WEBHOOK_URL.trim(),
-        },
-        discountData: {
-            type: "literal",
-            value: Number(order.discountAmount.toFixed(2)),
-        },
-        lang: "en",
+        expireDate
     };
 };
 exports.prepareFawaterakPayload = prepareFawaterakPayload;

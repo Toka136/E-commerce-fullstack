@@ -33,11 +33,12 @@ const getPaymentByIntentKey = (intentKey, tx) => __awaiter(void 0, void 0, void 
     return yield tx.payment.findUnique({ where: { intentKey } });
 });
 exports.getPaymentByIntentKey = getPaymentByIntentKey;
-const changePaymentStatus = (intentKey_1, paymentStatus_1, ...args_1) => __awaiter(void 0, [intentKey_1, paymentStatus_1, ...args_1], void 0, function* (intentKey, paymentStatus, tx = prisma_1.prisma) {
+const changePaymentStatus = (intentKey_1, paymentStatus_1, ...args_1) => __awaiter(void 0, [intentKey_1, paymentStatus_1, ...args_1], void 0, function* (intentKey, paymentStatus, tx = prisma_1.prisma, transactionId) {
     return yield tx.payment.update({
         where: { intentKey },
         data: {
             status: paymentStatus,
+            transaction_id: transactionId !== null && transactionId !== void 0 ? transactionId : 0
         },
     });
 });

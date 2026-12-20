@@ -17,7 +17,6 @@ const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
 const sendEmail_1 = require("../../utils/sendEmail");
 const Auth_repo_1 = require("../Auth/Auth.repo");
-const profile_repo_1 = require("../Profile/profile.repo");
 const resetPasswoed_repo_1 = require("./resetPasswoed.repo");
 const crypto_1 = __importDefault(require("crypto"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
@@ -55,8 +54,7 @@ const resetPasswordS = (rawToken, newPassword) => __awaiter(void 0, void 0, void
     }
     const salt = yield bcrypt_1.default.genSalt(10);
     const newPass = yield bcrypt_1.default.hash(newPassword, salt);
-    yield (0, profile_repo_1.updatePassword)(verificationToken.userId.toString(), newPass);
-    yield (0, resetPasswoed_repo_1.deletePasswordResetToken)(verificationToken.id);
+    yield (0, resetPasswoed_repo_1.resetPasswordTransaction)(verificationToken.userId.toString(), newPass, verificationToken.id);
 });
 exports.resetPasswordS = resetPasswordS;
 //# sourceMappingURL=resetPassword.service.js.map

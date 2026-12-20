@@ -14,16 +14,19 @@ export type AggregatePayment = {
     _max: PaymentMaxAggregateOutputType | null;
 };
 export type PaymentAvgAggregateOutputType = {
+    transaction_id: number | null;
     paymentMethod: number | null;
     amount: runtime.Decimal | null;
 };
 export type PaymentSumAggregateOutputType = {
+    transaction_id: number | null;
     paymentMethod: number | null;
     amount: runtime.Decimal | null;
 };
 export type PaymentMinAggregateOutputType = {
     id: string | null;
     orderId: string | null;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string | null;
     paymentMethod: number | null;
@@ -40,6 +43,7 @@ export type PaymentMinAggregateOutputType = {
 export type PaymentMaxAggregateOutputType = {
     id: string | null;
     orderId: string | null;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string | null;
     paymentMethod: number | null;
@@ -56,6 +60,7 @@ export type PaymentMaxAggregateOutputType = {
 export type PaymentCountAggregateOutputType = {
     id: number;
     orderId: number;
+    transaction_id: number;
     expireDate: number;
     provider: number;
     paymentMethod: number;
@@ -71,16 +76,19 @@ export type PaymentCountAggregateOutputType = {
     _all: number;
 };
 export type PaymentAvgAggregateInputType = {
+    transaction_id?: true;
     paymentMethod?: true;
     amount?: true;
 };
 export type PaymentSumAggregateInputType = {
+    transaction_id?: true;
     paymentMethod?: true;
     amount?: true;
 };
 export type PaymentMinAggregateInputType = {
     id?: true;
     orderId?: true;
+    transaction_id?: true;
     expireDate?: true;
     provider?: true;
     paymentMethod?: true;
@@ -97,6 +105,7 @@ export type PaymentMinAggregateInputType = {
 export type PaymentMaxAggregateInputType = {
     id?: true;
     orderId?: true;
+    transaction_id?: true;
     expireDate?: true;
     provider?: true;
     paymentMethod?: true;
@@ -113,6 +122,7 @@ export type PaymentMaxAggregateInputType = {
 export type PaymentCountAggregateInputType = {
     id?: true;
     orderId?: true;
+    transaction_id?: true;
     expireDate?: true;
     provider?: true;
     paymentMethod?: true;
@@ -206,6 +216,7 @@ export type PaymentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type PaymentGroupByOutputType = {
     id: string;
     orderId: string;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     paymentMethod: number;
@@ -233,6 +244,7 @@ export type PaymentWhereInput = {
     NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[];
     id?: Prisma.StringFilter<"Payment"> | string;
     orderId?: Prisma.StringFilter<"Payment"> | string;
+    transaction_id?: Prisma.IntNullableFilter<"Payment"> | number | null;
     expireDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null;
     provider?: Prisma.StringFilter<"Payment"> | string;
     paymentMethod?: Prisma.IntFilter<"Payment"> | number;
@@ -250,6 +262,7 @@ export type PaymentWhereInput = {
 export type PaymentOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
     orderId?: Prisma.SortOrder;
+    transaction_id?: Prisma.SortOrderInput | Prisma.SortOrder;
     expireDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     provider?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
@@ -271,6 +284,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
     OR?: Prisma.PaymentWhereInput[];
     NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[];
     orderId?: Prisma.StringFilter<"Payment"> | string;
+    transaction_id?: Prisma.IntNullableFilter<"Payment"> | number | null;
     expireDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null;
     provider?: Prisma.StringFilter<"Payment"> | string;
     paymentMethod?: Prisma.IntFilter<"Payment"> | number;
@@ -287,6 +301,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
 export type PaymentOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
     orderId?: Prisma.SortOrder;
+    transaction_id?: Prisma.SortOrderInput | Prisma.SortOrder;
     expireDate?: Prisma.SortOrderInput | Prisma.SortOrder;
     provider?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
@@ -311,6 +326,7 @@ export type PaymentScalarWhereWithAggregatesInput = {
     NOT?: Prisma.PaymentScalarWhereWithAggregatesInput | Prisma.PaymentScalarWhereWithAggregatesInput[];
     id?: Prisma.StringWithAggregatesFilter<"Payment"> | string;
     orderId?: Prisma.StringWithAggregatesFilter<"Payment"> | string;
+    transaction_id?: Prisma.IntNullableWithAggregatesFilter<"Payment"> | number | null;
     expireDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null;
     provider?: Prisma.StringWithAggregatesFilter<"Payment"> | string;
     paymentMethod?: Prisma.IntWithAggregatesFilter<"Payment"> | number;
@@ -326,6 +342,7 @@ export type PaymentScalarWhereWithAggregatesInput = {
 };
 export type PaymentCreateInput = {
     id?: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -343,6 +360,7 @@ export type PaymentCreateInput = {
 export type PaymentUncheckedCreateInput = {
     id?: string;
     orderId: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -358,6 +376,7 @@ export type PaymentUncheckedCreateInput = {
 };
 export type PaymentUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -375,6 +394,7 @@ export type PaymentUpdateInput = {
 export type PaymentUncheckedUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     orderId?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -391,6 +411,7 @@ export type PaymentUncheckedUpdateInput = {
 export type PaymentCreateManyInput = {
     id?: string;
     orderId: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -406,6 +427,7 @@ export type PaymentCreateManyInput = {
 };
 export type PaymentUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -422,6 +444,7 @@ export type PaymentUpdateManyMutationInput = {
 export type PaymentUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     orderId?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -446,6 +469,7 @@ export type PaymentOrderByRelationAggregateInput = {
 export type PaymentCountOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     orderId?: Prisma.SortOrder;
+    transaction_id?: Prisma.SortOrder;
     expireDate?: Prisma.SortOrder;
     provider?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
@@ -460,12 +484,14 @@ export type PaymentCountOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type PaymentAvgOrderByAggregateInput = {
+    transaction_id?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
 };
 export type PaymentMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     orderId?: Prisma.SortOrder;
+    transaction_id?: Prisma.SortOrder;
     expireDate?: Prisma.SortOrder;
     provider?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
@@ -482,6 +508,7 @@ export type PaymentMaxOrderByAggregateInput = {
 export type PaymentMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
     orderId?: Prisma.SortOrder;
+    transaction_id?: Prisma.SortOrder;
     expireDate?: Prisma.SortOrder;
     provider?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
@@ -496,6 +523,7 @@ export type PaymentMinOrderByAggregateInput = {
     updatedAt?: Prisma.SortOrder;
 };
 export type PaymentSumOrderByAggregateInput = {
+    transaction_id?: Prisma.SortOrder;
     paymentMethod?: Prisma.SortOrder;
     amount?: Prisma.SortOrder;
 };
@@ -545,6 +573,7 @@ export type EnumpaymentFawaterakStatusFieldUpdateOperationsInput = {
 };
 export type PaymentCreateWithoutOrderInput = {
     id?: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -560,6 +589,7 @@ export type PaymentCreateWithoutOrderInput = {
 };
 export type PaymentUncheckedCreateWithoutOrderInput = {
     id?: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -600,6 +630,7 @@ export type PaymentScalarWhereInput = {
     NOT?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[];
     id?: Prisma.StringFilter<"Payment"> | string;
     orderId?: Prisma.StringFilter<"Payment"> | string;
+    transaction_id?: Prisma.IntNullableFilter<"Payment"> | number | null;
     expireDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null;
     provider?: Prisma.StringFilter<"Payment"> | string;
     paymentMethod?: Prisma.IntFilter<"Payment"> | number;
@@ -615,6 +646,7 @@ export type PaymentScalarWhereInput = {
 };
 export type PaymentCreateManyOrderInput = {
     id?: string;
+    transaction_id?: number | null;
     expireDate?: Date | string | null;
     provider?: string;
     paymentMethod: number;
@@ -630,6 +662,7 @@ export type PaymentCreateManyOrderInput = {
 };
 export type PaymentUpdateWithoutOrderInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -645,6 +678,7 @@ export type PaymentUpdateWithoutOrderInput = {
 };
 export type PaymentUncheckedUpdateWithoutOrderInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -660,6 +694,7 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
 };
 export type PaymentUncheckedUpdateManyWithoutOrderInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
+    transaction_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
     expireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
     provider?: Prisma.StringFieldUpdateOperationsInput | string;
     paymentMethod?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -676,6 +711,7 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
 export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     orderId?: boolean;
+    transaction_id?: boolean;
     expireDate?: boolean;
     provider?: boolean;
     paymentMethod?: boolean;
@@ -693,6 +729,7 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     orderId?: boolean;
+    transaction_id?: boolean;
     expireDate?: boolean;
     provider?: boolean;
     paymentMethod?: boolean;
@@ -710,6 +747,7 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
     orderId?: boolean;
+    transaction_id?: boolean;
     expireDate?: boolean;
     provider?: boolean;
     paymentMethod?: boolean;
@@ -727,6 +765,7 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type PaymentSelectScalar = {
     id?: boolean;
     orderId?: boolean;
+    transaction_id?: boolean;
     expireDate?: boolean;
     provider?: boolean;
     paymentMethod?: boolean;
@@ -740,7 +779,7 @@ export type PaymentSelectScalar = {
     createdAt?: boolean;
     updatedAt?: boolean;
 };
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "expireDate" | "provider" | "paymentMethod" | "intentKey" | "paymentUrl" | "referenceNumber" | "systemReference" | "isoQr" | "amount" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>;
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "transaction_id" | "expireDate" | "provider" | "paymentMethod" | "intentKey" | "paymentUrl" | "referenceNumber" | "systemReference" | "isoQr" | "amount" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>;
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
 };
@@ -758,6 +797,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: string;
         orderId: string;
+        transaction_id: number | null;
         expireDate: Date | null;
         provider: string;
         paymentMethod: number;
@@ -1127,6 +1167,7 @@ export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.
 export interface PaymentFieldRefs {
     readonly id: Prisma.FieldRef<"Payment", 'String'>;
     readonly orderId: Prisma.FieldRef<"Payment", 'String'>;
+    readonly transaction_id: Prisma.FieldRef<"Payment", 'Int'>;
     readonly expireDate: Prisma.FieldRef<"Payment", 'DateTime'>;
     readonly provider: Prisma.FieldRef<"Payment", 'String'>;
     readonly paymentMethod: Prisma.FieldRef<"Payment", 'Int'>;

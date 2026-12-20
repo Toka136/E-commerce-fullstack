@@ -120,25 +120,30 @@ if (!allowedPaymentMethods.includes(paymentMethodNumber)) {
         intentKey:result.data.intent_key,
         expireDate
     }
-    if (
-    "payment_data" in result.data &&
-    "redirectTo" in result.data.payment_data
-  ) {
-    returendData.paymentUrl =
-      result.data.payment_data.redirectTo;
+ if ("payment_data" in result.data) {
+  const paymentData = result.data.payment_data;
+
+  if ("redirectTo" in paymentData) {
+    returendData.paymentUrl = paymentData.redirectTo;
   }
 
-    if (
-    "payment_data" in result.data &&
-    "systemReference" in result.data.payment_data
-  ) {
+  if ("systemReference" in paymentData) {
     returendData.systemReference = String(
-      result.data.payment_data.systemReference
+      paymentData.systemReference
     );
-
-    returendData.isoQr = result.data.payment_data.isoQr;
   }
 
+  if ("isoQr" in paymentData) {
+    returendData.isoQr = paymentData.isoQr;
+  }
+
+  if ("referenceNumber" in paymentData) {
+    returendData.referenceNumber = String(
+      paymentData.referenceNumber
+    );
+  }
+}
+  console.log("result",result)
   
   
   

@@ -12,14 +12,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.failedWebHookS = exports.paidWebHookS = exports.createFawaterakTransaction = exports.getPaymentmethods = exports.getFawaterakAccessToken = void 0;
+exports.createFawaterakTransaction = exports.getPaymentmethods = exports.getFawaterakAccessToken = void 0;
+exports.payWFawaterak = payWFawaterak;
 const axios_1 = __importDefault(require("axios"));
 const redis_1 = __importDefault(require("../../config/redis"));
-const order_repo_1 = require("../../modules/Orders/order.repo");
-const Payment_repo_1 = require("../../modules/Payment/Payment.repo");
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
-const prisma_1 = require("../../config/prisma");
+const prepareFawaterakPayload_1 = require("../../modules/Orders/helper/prepareFawaterakPayload");
 const TOKEN_CACHE_KEY = "fawaterak:access_token";
 const getFawaterakAccessToken = () => __awaiter(void 0, void 0, void 0, function* () {
     // 1. Check Redis first
@@ -81,76 +80,34 @@ const createFawaterakTransaction = (payload) => __awaiter(void 0, void 0, void 0
     }
 });
 exports.createFawaterakTransaction = createFawaterakTransaction;
-const paidWebHookS = (orderId, transactionKey, orderAmount) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.$transaction((transaction) => __awaiter(void 0, void 0, void 0, function* () {
-        console.log("orderIdFawaterak", orderId);
-        // 1. Find Order
-        const order = yield (0, order_repo_1.findOrderById)(orderId, transaction);
-        if (!order) {
-            throw new errorClass_1.default("Order Not Found", 404, responseStatus_1.responseStatus.FAILED);
+function payWFawaterak(order, paymentMethodNumber) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const allowedPaymentMethods = [2, 3, 4];
+        console.log("paymentMethodNumber", paymentMethodNumber);
+        if (!allowedPaymentMethods.includes(paymentMethodNumber)) {
+            throw new errorClass_1.default("Invalid payment method", 400, responseStatus_1.responseStatus.FAILED);
         }
-        // 2. Find Payment
-        const payment = yield (0, Payment_repo_1.getPaymentByIntentKey)(transactionKey, transaction);
-        if (!payment || payment.orderId !== orderId) {
-            throw new errorClass_1.default("Payment Not Found", 404, responseStatus_1.responseStatus.FAILED);
+        const payload = (0, prepareFawaterakPayload_1.prepareFawaterakPayload)(order, paymentMethodNumber);
+        const result = yield (0, exports.createFawaterakTransaction)(payload.returnedData);
+        if (result.status !== "success") {
+            throw new errorClass_1.default("Failed to initiate payment", 400, responseStatus_1.responseStatus.FAILED);
         }
-        // 3. Idempotency Check
-        if (payment.status === "COMPLETED") {
-            return order;
+        const expireDate = payload.expireDate;
+        const returendData = {
+            intentKey: result.data.intent_key,
+            expireDate
+        };
+        if ("payment_data" in result.data &&
+            "redirectTo" in result.data.payment_data) {
+            returendData.paymentUrl =
+                result.data.payment_data.redirectTo;
         }
-        if (order.paymentStatus === "COMPLETED") {
-            return order;
+        if ("payment_data" in result.data &&
+            "systemReference" in result.data.payment_data) {
+            returendData.systemReference = String(result.data.payment_data.systemReference);
+            returendData.isoQr = result.data.payment_data.isoQr;
         }
-        // 4. Validate Amount
-        const expectedAmount = Math.round(Number(order.totalPrice) * 100);
-        const receivedAmount = Math.round(orderAmount * 100);
-        const paymentAmount = Math.round(Number(payment.amount) * 100);
-        if (expectedAmount !== receivedAmount ||
-            paymentAmount !== receivedAmount) {
-            throw new errorClass_1.default("Order Amount Not Matched", 400, responseStatus_1.responseStatus.FAILED);
-        }
-        // 5. Update Order & Payment
-        yield (0, order_repo_1.updateOrderPaymentStatus)(order.id, "COMPLETED", transaction);
-        yield (0, order_repo_1.updateOrderStatus)(order.id, "PROCESSING", transaction);
-        yield (0, Payment_repo_1.changePaymentStatus)(payment.intentKey, "COMPLETED", transaction);
-        return order;
-    }));
-});
-exports.paidWebHookS = paidWebHookS;
-const failedWebHookS = (orderId, transactionKey, orderAmount) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.$transaction((transaction) => __awaiter(void 0, void 0, void 0, function* () {
-        console.log("orderIdFawaterak", orderId);
-        // 1. Find Order
-        const order = yield (0, order_repo_1.findOrderById)(orderId, transaction);
-        if (!order) {
-            throw new errorClass_1.default("Order Not Found", 404, responseStatus_1.responseStatus.FAILED);
-        }
-        // 2. Find Payment
-        const payment = yield (0, Payment_repo_1.getPaymentByIntentKey)(transactionKey, transaction);
-        if (!payment || payment.orderId !== orderId) {
-            throw new errorClass_1.default("Payment Not Found", 404, responseStatus_1.responseStatus.FAILED);
-        }
-        // 3. Idempotency Check
-        if (payment.status === "COMPLETED") {
-            return order;
-        }
-        if (order.paymentStatus === "COMPLETED") {
-            return order;
-        }
-        // 4. Validate Amount
-        const expectedAmount = Math.round(Number(order.totalPrice) * 100);
-        const receivedAmount = Math.round(orderAmount * 100);
-        const paymentAmount = Math.round(Number(payment.amount) * 100);
-        if (expectedAmount !== receivedAmount ||
-            paymentAmount !== receivedAmount) {
-            throw new errorClass_1.default("Order Amount Not Matched", 400, responseStatus_1.responseStatus.FAILED);
-        }
-        // 5. Update Order & Payment
-        yield (0, order_repo_1.updateOrderPaymentStatus)(order.id, "FAILED", transaction);
-        yield (0, order_repo_1.updateOrderStatus)(order.id, "PENDING", transaction);
-        yield (0, Payment_repo_1.changePaymentStatus)(payment.intentKey, "FAILED", transaction);
-        return order;
-    }));
-});
-exports.failedWebHookS = failedWebHookS;
+        return returendData;
+    });
+}
 //# sourceMappingURL=fawaterak.service.js.map

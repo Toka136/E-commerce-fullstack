@@ -1,7 +1,7 @@
 import appError from "../../utils/errorClass"
 import { responseStatus } from "../../utils/responseStatus"
 import { GetUserInfo } from "../../utils/userInfo"
-import { addAddress, deleteAddress, getAddress, getAddresses, removeDefaultAddress, setAddressDefault, setAddressUnDefault, thereisDefault, updateAddress } from "./Address.repo"
+import { addAddress, deleteAddress, getAddress, getAddresses, makeDefault, setAddressUnDefault, thereisDefault, updateAddress } from "./Address.repo"
 import { address, updateAddressParams } from "./Address.types"
 
 export const addAddressS=async(address:address,userId:string)=>{
@@ -23,13 +23,8 @@ export const getAddressesS=async(userId:string)=>{
     const address=await getAddresses(userId)
     return address
 }
-export const getAddressS=async(userId:string,addressId:string)=>{
- 
+export const getAddressS=async(addressId:string)=>{
     const address=await getAddress(addressId)
-    if(address && address.userId.toString()!==userId){
-        throw new appError("You are not authorized",403,responseStatus.FAILED)
-    }
-    
     return address
 }
 export const updateAddressS=async(addressId:string,address:updateAddressParams)=>{
@@ -37,8 +32,7 @@ export const updateAddressS=async(addressId:string,address:updateAddressParams)=
     return updatedAddress
 }
 export const setAddressDefaultS=async(userId:string,addressId:string)=>{
-    await removeDefaultAddress(userId)
-    return await setAddressDefault(addressId)
+    return await  makeDefault(userId, addressId)
 }
 export const setAddressUnDefaultS=async(addressId:string)=>{
     return await setAddressUnDefault(addressId)

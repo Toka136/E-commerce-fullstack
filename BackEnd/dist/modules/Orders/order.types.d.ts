@@ -22,6 +22,7 @@ export interface ShippingAddressI {
 }
 export type paymentMethod = "COD" | "ONLINE";
 export type paymentStatus = "PENDING" | "COMPLETED" | "FAILED";
+export type paymentFawaterakStatus = "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED" | "REFUND_FAILED" | "REFUND_PENDING" | "REFUND_REQUESTED";
 export type orderStatus = "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 export interface OrderI {
     userId: string;
@@ -45,4 +46,11 @@ export type OrderWithRelations = Prisma.OrderGetPayload<{
         user: true;
     };
 }>;
+export interface PaymentProviderResult {
+    intentKey: string;
+    paymentUrl?: string;
+    systemReference?: string;
+    isoQr?: string;
+    expireDate: Date;
+}
 //# sourceMappingURL=order.types.d.ts.map

@@ -244,6 +244,7 @@ exports.OrderItemScalarFieldEnum = {
 exports.PaymentScalarFieldEnum = {
     id: 'id',
     orderId: 'orderId',
+    transaction_id: 'transaction_id',
     expireDate: 'expireDate',
     provider: 'provider',
     paymentMethod: 'paymentMethod',

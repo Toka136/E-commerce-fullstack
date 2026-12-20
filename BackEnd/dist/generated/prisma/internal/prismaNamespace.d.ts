@@ -1726,6 +1726,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 export declare const PaymentScalarFieldEnum: {
     readonly id: "id";
     readonly orderId: "orderId";
+    readonly transaction_id: "transaction_id";
     readonly expireDate: "expireDate";
     readonly provider: "provider";
     readonly paymentMethod: "paymentMethod";

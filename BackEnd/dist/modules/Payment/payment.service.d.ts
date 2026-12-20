@@ -8,6 +8,24 @@ export declare const getPaymentDetailsS: (userId: string, paymentId: string) => 
     createdAt: Date;
     updatedAt: Date;
     paymentMethod: number;
+    transaction_id: number | null;
+    expireDate: Date | null;
+    provider: string;
+    intentKey: string | null;
+    paymentUrl: string | null;
+    referenceNumber: string | null;
+    systemReference: string | null;
+    isoQr: string | null;
+    amount: import("@prisma/client-runtime-utils").Decimal;
+    status: import("../../generated/prisma/enums").paymentFawaterakStatus;
+    orderId: string;
+}>;
+export declare const payOrderS: (orderId: string, paymentMethodNumber: number, userId: string, provider?: string) => Promise<{
+    id: string;
+    createdAt: Date;
+    updatedAt: Date;
+    paymentMethod: number;
+    transaction_id: number | null;
     expireDate: Date | null;
     provider: string;
     intentKey: string | null;

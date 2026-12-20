@@ -22,13 +22,16 @@ export const updateAddress=async(addressId:string,address:updateAddressParams)=>
 export const deleteAddress=async(addressId:string)=>{
     return await prisma.address.delete({where:{id:addressId}})
 }
-export const removeDefaultAddress=async(userId:string)=>{
-    return await prisma.address.updateMany({where:{userId,isDefault:true},data:{isDefault:false}})
+export const makeDefault = async (userId: string, addressId: string) => {
+  const [, updated] = await prisma.$transaction([
+    prisma.address.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } }),
+    prisma.address.update({ where: { id: addressId }, data: { isDefault: true } }),
+  ])
+  return updated
 }
 
-export const setAddressDefault=async(addressId:string)=>{
-    return await prisma.address.update({where:{id:addressId},data:{isDefault:true}})
-}
+
+
 export const setAddressUnDefault=async(addressId:string)=>{
     return await prisma.address.update({where:{id:addressId},data:{isDefault:false}})
 }

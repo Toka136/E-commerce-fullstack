@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deletePasswordResetToken = exports.findVerificationToken = exports.createResetPassword = void 0;
+exports.resetPasswordTransaction = exports.deletePasswordResetToken = exports.findVerificationToken = exports.createResetPassword = void 0;
 const prisma_1 = require("../../config/prisma");
 const createResetPassword = (userId, tokenHash) => __awaiter(void 0, void 0, void 0, function* () {
     return yield prisma_1.prisma.resetPassword.create({
@@ -29,4 +29,16 @@ const deletePasswordResetToken = (tokenId) => __awaiter(void 0, void 0, void 0, 
     });
 });
 exports.deletePasswordResetToken = deletePasswordResetToken;
+const resetPasswordTransaction = (userId, newPassword, tokenId) => __awaiter(void 0, void 0, void 0, function* () {
+    return yield prisma_1.prisma.$transaction((tx) => __awaiter(void 0, void 0, void 0, function* () {
+        yield tx.user.update({
+            where: { id: userId },
+            data: { password: newPassword },
+        });
+        yield tx.resetPassword.delete({
+            where: { id: tokenId },
+        });
+    }));
+});
+exports.resetPasswordTransaction = resetPasswordTransaction;
 //# sourceMappingURL=resetPasswoed.repo.js.map

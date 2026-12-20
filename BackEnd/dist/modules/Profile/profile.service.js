@@ -31,7 +31,7 @@ const updateUserProfileS = (userId, updateData, file) => __awaiter(void 0, void 
         console.log("user", user);
         const oldImage = user === null || user === void 0 ? void 0 : user.imagePublicId;
         console.log("old images", oldImage);
-        const result = yield (0, uploadToCloudinary_1.uploadToCloudinary)(file.buffer, "products");
+        const result = yield (0, uploadToCloudinary_1.uploadToCloudinary)(file.buffer, "users");
         updateData.image = result.secure_url;
         updateData.imagePublicId = result.public_id;
         if (oldImage)
