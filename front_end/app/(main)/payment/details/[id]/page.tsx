@@ -15,7 +15,6 @@ export default async function PaymentDetails({ params }: Params) {
 
   const response = await getPaymenDetails(id);
   const payment = response.data;
-
   return (
     <main className="mx-auto max-w-xl p-6">
       <div className="rounded-xl border p-6 shadow-sm">
