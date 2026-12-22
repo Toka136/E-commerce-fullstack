@@ -1,16 +1,8 @@
 import { NextFunction, Request, Response } from "express"
-import { getCardsS } from "./admin.service"
+import { getCardsStats } from "./admin.service"
+import { sendSuccess } from "../Address/utils/requestHelpers"
 
 export const getCards=async( req:Request,res:Response,next:NextFunction)=>{
-   try{
-    const data=await getCardsS()
-    res.status(200).json({
-       status:"success",
-       message:"Cards Found Successfully",
-       data
-   })
-   }catch(err){
-    next(err)
-   }
-
+    const data=await getCardsStats()
+    sendSuccess(res,"Cards Found Successfully",data)
 }

@@ -1,29 +1,28 @@
-import { NextFunction,Request,Response } from "express";
+
+import { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const {
+  mockGetCardsStats,
+  mockSendSuccess,
+} = vi.hoisted(() => ({
+  mockGetCardsStats: vi.fn(),
+  mockSendSuccess: vi.fn(),
+}));
+
+vi.mock("../../modules/Admin/admin.service", () => ({
+  getCardsStats: mockGetCardsStats,
+}));
+
+vi.mock("../../modules/Address/utils/requestHelpers", () => ({
+  sendSuccess: mockSendSuccess,
+}));
+
 import { getCards } from "../../modules/Admin/admin.controller";
 
-const {mockGetCardsS}=vi.hoisted(()=>({
-    mockGetCardsS:vi.fn()
-}))
-vi.mock("../../modules/Admin/admin.service",()=>({
-    getCardsS:mockGetCardsS
-}))
-export interface CardsSummary {
-  inventoryStats: {
-    totalInventory: number;
-    growthPercentage: number;
-    isPositiveTrend: boolean;
-    outOfStockTitles: number;
-  };
-  revenueStats: {
-    grossRevenue: number;
-    growthPercentage: number;
-    isPositiveTrend: boolean;
-    pendingRevenue: number;
-  };
-}
+// Test Data
 
-export const dummyCardsData: CardsSummary = {
+const dummyCardsData = {
   inventoryStats: {
     totalInventory: 1420,
     growthPercentage: 8.5,
@@ -37,43 +36,53 @@ export const dummyCardsData: CardsSummary = {
     pendingRevenue: 6320.0,
   },
 };
-const createMocks=()=>{
-    const req={}as unknown as Request
-     
-    const res = {
-        status:vi.fn().mockReturnThis(),
-        json: vi.fn().mockReturnThis(),
-      } as unknown as Response;
-       const next = vi.fn() as unknown as NextFunction;
-return { req, res, next };
-}
+
+// Create mocks
+
+const createMocks = () => {
+  const req = {} as Request;
+
+  const res = {} as Response;
+
+  return { req, res };
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
+
+  mockGetCardsStats.mockResolvedValue(dummyCardsData);
 });
-describe(" get cards",()=>{
-    it("should get cards successfully",async()=>{
-        mockGetCardsS.mockResolvedValue(dummyCardsData)
-        const {req,res,next}=createMocks()
-        await getCards(req,res,next)
-        expect(mockGetCardsS).toHaveBeenCalledOnce()
-        expect(res.status).toHaveBeenCalledWith(200);
-        
-            expect(res.json).toHaveBeenCalledWith({
-              status: "success",
-              message: "Cards Found Successfully",
-              data: dummyCardsData,
-            });
-        
-            expect(next).not.toHaveBeenCalled();
-    })
-     it("should pass service error to next", async () => {
-        const error = new Error("Database Error");
-        mockGetCardsS.mockRejectedValue(error);
-    
-        const { req, res, next } = createMocks();
-    
-        await getCards(req, res, next);
-    
-        expect(next).toHaveBeenCalledWith(error);
-      });
-})
+
+// =====================================
+// getCards
+// =====================================
+
+describe("getCards", () => {
+  it("should get cards successfully", async () => {
+    const { req, res } = createMocks();
+
+    await getCards(req, res, vi.fn());
+
+    expect(mockGetCardsStats).toHaveBeenCalledOnce();
+
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Cards Found Successfully",
+      dummyCardsData
+    );
+  });
+
+  it("should throw error if service fails", async () => {
+    const { req, res } = createMocks();
+
+    const error = new Error("Database Error");
+
+    mockGetCardsStats.mockRejectedValue(error);
+
+    await expect(
+      getCards(req, res, vi.fn())
+    ).rejects.toThrow(error);
+
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});

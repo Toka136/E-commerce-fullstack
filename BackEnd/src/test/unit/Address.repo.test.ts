@@ -1,335 +1,399 @@
-// import { beforeEach, describe, expect, it, vi } from "vitest";
-
-// // ==================== Mocks ====================
-
-// const {
-//   mockCreate,
-//   mockFindMany,
-//   mockFindUnique,
-//   mockUpdate,
-//   mockDelete,
-//   mockUpdateMany,
-//   mockFindFirst,
-// } = vi.hoisted(() => ({
-//   mockCreate: vi.fn(),
-//   mockFindMany: vi.fn(),
-//   mockFindUnique: vi.fn(),
-//   mockUpdate: vi.fn(),
-//   mockDelete: vi.fn(),
-//   mockUpdateMany: vi.fn(),
-//   mockFindFirst: vi.fn(),
-// }));
-
-// vi.mock("../../config/prisma", () => ({
-//   prisma: {
-//     address: {
-//       create: mockCreate,
-//       findMany: mockFindMany,
-//       findUnique: mockFindUnique,
-//       update: mockUpdate,
-//       delete: mockDelete,
-//       updateMany: mockUpdateMany,
-//       findFirst: mockFindFirst,
-//     },
-//   },
-// }));
-
-// import {
-//   addAddress,
-//   getAddresses,
-//   getAddress,
-//   updateAddress,
-//   deleteAddress,
-//   removeDefaultAddress,
-//   setAddressDefault,
-//   setAddressUnDefault,
-//   thereisDefault,
-// } from "../../modules/Address/Address.repo";
-// import { address } from "../../modules/Address/Address.types";
-
-// // ==================== Test Data ====================
-
-// const userId = "user-123";
-// const addressId = "address-123";
-
-// const addressData:address = {
-//     addressLine1: "123 Main Street",
-//     addressLine2: "Apt 4B",
-//     title: "Home",
-//     city: "Cairo",
-//     state: "Giza",
-//     country: "Egypt",
-//     isDefault: false,
-//     postalCode: "12345",
-//     mobile: "123-456-7890",
-// };
-
-// const addressCreated = {
-//   id: addressId,
-//   userId,
-//   ...addressData,
-// };
-
-// const addresses = [addressCreated, {
-//   id: "address-456",
-//   userId,
-//   street: "Second Street",
-//   city: "Giza",
-//   country: "Egypt",
-//   isDefault: true,
-// }];
-
-// // ==================== Reset Mocks ====================
-
-// beforeEach(() => {
-//   vi.clearAllMocks();
-// });
-
-// // ======================================================
-// // addAddress
-// // ======================================================
-
-// describe("addAddress", () => {
-//   it("should create a new address with userId", async () => {
-//     const input = {
-//       address: addressData,
-//       userId,
-//     } as Parameters<typeof addAddress>[0];
-
-//     mockCreate.mockResolvedValue(addressCreated);
-
-//     const result = await addAddress(input);
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// ==================== Mocks ====================
+
+const {
+  mockCreate,
+  mockFindMany,
+  mockFindUnique,
+  mockUpdate,
+  mockDelete,
+  mockUpdateMany,
+  mockFindFirst,
+  mockTransaction,
+} = vi.hoisted(() => ({
+  mockCreate: vi.fn(),
+  mockFindMany: vi.fn(),
+  mockFindUnique: vi.fn(),
+  mockUpdate: vi.fn(),
+  mockDelete: vi.fn(),
+  mockUpdateMany: vi.fn(),
+  mockFindFirst: vi.fn(),
+  mockTransaction: vi.fn(),
+}));
+
+vi.mock("../../config/prisma", () => ({
+  prisma: {
+    address: {
+      create: mockCreate,
+      findMany: mockFindMany,
+      findUnique: mockFindUnique,
+      update: mockUpdate,
+      delete: mockDelete,
+      updateMany: mockUpdateMany,
+      findFirst: mockFindFirst,
+    },
+    $transaction: mockTransaction,
+  },
+}));
+
+import {
+  addAddress,
+  getAddresses,
+  getAddress,
+  updateAddress,
+  deleteAddress,
+  makeDefault,
+  setAddressUnDefault,
+  thereisDefault,
+} from "../../modules/Address/Address.repo";
+
+import { address } from "../../modules/Address/Address.types";
+
+// ==================== Test Data ====================
+
+const userId = "user-123";
+const addressId = "address-123";
+
+const addressData: address = {
+  addressLine1: "123 Main Street",
+  addressLine2: "Apt 4B",
+  title: "Home",
+  city: "Cairo",
+  state: "Giza",
+  country: "Egypt",
+  isDefault: false,
+  postalCode: "12345",
+  mobile: "123-456-7890",
+};
+
+const addressCreated = {
+  id: addressId,
+  userId,
+  ...addressData,
+};
+
+const addresses = [
+  addressCreated,
+  {
+    id: "address-456",
+    userId,
+    addressLine1: "Second Street",
+    title: "Work",
+    city: "Giza",
+    country: "Egypt",
+    isDefault: true,
+  },
+];
+
+const mockError = new Error("Database Error");
+
+// ==================== Reset Mocks ====================
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+// ======================================================
+// addAddress
+// ======================================================
+
+describe("addAddress", () => {
+  it("should create a new address with userId", async () => {
+    const input = {
+      address: addressData,
+      userId,
+    } as Parameters<typeof addAddress>[0];
 
-//     expect(mockCreate).toHaveBeenCalledWith({
-//       data: {
-//         ...addressData,
-//         userId,
-//       },
-//     });
+    mockCreate.mockResolvedValue(addressCreated);
 
-//     expect(result).toEqual(addressCreated);
-//   });
+    const result = await addAddress(input);
 
-//   it("should throw an error if Prisma create fails", async () => {
-//     const input = {
-//       address: addressData,
-//       userId,
-//     } as Parameters<typeof addAddress>[0];
+    expect(mockCreate).toHaveBeenCalledWith({
+      data: {
+        ...addressData,
+        userId,
+      },
+    });
 
-//     const error = new Error("Database Error");
+    expect(mockCreate).toHaveBeenCalledOnce();
+    expect(result).toEqual(addressCreated);
+  });
 
-//     mockCreate.mockRejectedValue(error);
+  it("should throw an error if Prisma create fails", async () => {
+    const input = {
+      address: addressData,
+      userId,
+    } as Parameters<typeof addAddress>[0];
 
-//     await expect(addAddress(input)).rejects.toThrow("Database Error");
-//   });
-// });
+    mockCreate.mockRejectedValue(mockError);
 
-// // ======================================================
-// // getAddresses
-// // ======================================================
+    await expect(addAddress(input)).rejects.toThrow(mockError);
+  });
+});
 
-// describe("getAddresses", () => {
-//   it("should return all addresses belonging to the user", async () => {
-//     mockFindMany.mockResolvedValue(addresses);
+// ======================================================
+// getAddresses
+// ======================================================
 
-//     const result = await getAddresses(userId);
+describe("getAddresses", () => {
+  it("should return all addresses belonging to the user", async () => {
+    mockFindMany.mockResolvedValue(addresses);
 
-//     expect(mockFindMany).toHaveBeenCalledWith({
-//       where: { userId },
-//     });
+    const result = await getAddresses(userId);
 
-//     expect(result).toEqual(addresses);
-//   });
+    expect(mockFindMany).toHaveBeenCalledWith({
+      where: { userId },
+    });
 
-//   it("should return an empty array if user has no addresses", async () => {
-//     mockFindMany.mockResolvedValue([]);
+    expect(mockFindMany).toHaveBeenCalledOnce();
+    expect(result).toEqual(addresses);
+  });
 
-//     const result = await getAddresses(userId);
+  it("should return an empty array if user has no addresses", async () => {
+    mockFindMany.mockResolvedValue([]);
 
-//     expect(result).toEqual([]);
-//   });
-// });
+    const result = await getAddresses(userId);
 
-// // ======================================================
-// // getAddress
-// // ======================================================
+    expect(result).toEqual([]);
+  });
 
-// describe("getAddress", () => {
-//   it("should return an address by its ID", async () => {
-//     mockFindUnique.mockResolvedValue(addressCreated);
+  it("should throw an error if Prisma findMany fails", async () => {
+    mockFindMany.mockRejectedValue(mockError);
 
-//     const result = await getAddress(addressId);
+    await expect(getAddresses(userId)).rejects.toThrow(mockError);
+  });
+});
 
-//     expect(mockFindUnique).toHaveBeenCalledWith({
-//       where: { id: addressId },
-//     });
+// ======================================================
+// getAddress
+// ======================================================
 
-//     expect(result).toEqual(addressCreated);
-//   });
+describe("getAddress", () => {
+  it("should return an address by its ID", async () => {
+    mockFindUnique.mockResolvedValue(addressCreated);
 
-//   it("should return null if address does not exist", async () => {
-//     mockFindUnique.mockResolvedValue(null);
+    const result = await getAddress(addressId);
 
-//     const result = await getAddress(addressId);
+    expect(mockFindUnique).toHaveBeenCalledWith({
+      where: { id: addressId },
+    });
 
-//     expect(result).toBeNull();
-//   });
-// });
+    expect(result).toEqual(addressCreated);
+  });
 
-// // ======================================================
-// // updateAddress
-// // ======================================================
+  it("should return null if address does not exist", async () => {
+    mockFindUnique.mockResolvedValue(null);
 
-// describe("updateAddress", () => {
-//   it("should update an address by its ID", async () => {
-//     const updatedData = {
-//         updatedAt: new Date(),
-//       city: "Alexandria",
-//       street: "New Street",
-//     } as Parameters<typeof updateAddress>[1];
+    const result = await getAddress(addressId);
 
-//     const updatedAddress = {
-//       ...addressCreated,
-//       ...updatedData,
-//     };
+    expect(result).toBeNull();
+  });
 
-//     mockUpdate.mockResolvedValue(updatedAddress);
+  it("should throw an error if Prisma findUnique fails", async () => {
+    mockFindUnique.mockRejectedValue(mockError);
 
-//     const result = await updateAddress(addressId, updatedData);
+    await expect(getAddress(addressId)).rejects.toThrow(mockError);
+  });
+});
 
-//     expect(mockUpdate).toHaveBeenCalledWith({
-//       where: { id: addressId },
-//       data: { ...updatedData },
-//     });
+// ======================================================
+// updateAddress
+// ======================================================
 
-//     expect(result).toEqual(updatedAddress);
-//   });
-// });
+describe("updateAddress", () => {
+  it("should update an address by its ID", async () => {
+    const updatedData = {
+      city: "Alexandria",
+      addressLine1: "New Street",
+    } as Parameters<typeof updateAddress>[1];
+
+    const updatedAddress = {
+      ...addressCreated,
+      ...updatedData,
+    };
 
-// // ======================================================
-// // deleteAddress
-// // ======================================================
+    mockUpdate.mockResolvedValue(updatedAddress);
 
-// describe("deleteAddress", () => {
-//   it("should delete an address by its ID", async () => {
-//     mockDelete.mockResolvedValue(addressCreated);
+    const result = await updateAddress(addressId, updatedData);
 
-//     const result = await deleteAddress(addressId);
+    expect(mockUpdate).toHaveBeenCalledWith({
+      where: { id: addressId },
+      data: { ...updatedData },
+    });
 
-//     expect(mockDelete).toHaveBeenCalledWith({
-//       where: { id: addressId },
-//     });
+    expect(mockUpdate).toHaveBeenCalledOnce();
+    expect(result).toEqual(updatedAddress);
+  });
 
-//     expect(result).toEqual(addressCreated);
-//   });
-// });
+  it("should throw an error if Prisma update fails", async () => {
+    const updatedData = {
+      city: "Alexandria",
+    } as Parameters<typeof updateAddress>[1];
 
-// // ======================================================
-// // removeDefaultAddress
-// // ======================================================
+    mockUpdate.mockRejectedValue(mockError);
+
+    await expect(
+      updateAddress(addressId, updatedData)
+    ).rejects.toThrow(mockError);
+  });
+});
 
-// describe("removeDefaultAddress", () => {
-//   it("should remove default status from all user's default addresses", async () => {
-//     const updateResult = {
-//       count: 1,
-//     };
+// ======================================================
+// deleteAddress
+// ======================================================
 
-//     mockUpdateMany.mockResolvedValue(updateResult);
+describe("deleteAddress", () => {
+  it("should delete an address by its ID", async () => {
+    mockDelete.mockResolvedValue(addressCreated);
 
-//     const result = await removeDefaultAddress(userId);
+    const result = await deleteAddress(addressId);
 
-//     expect(mockUpdateMany).toHaveBeenCalledWith({
-//       where: {
-//         userId,
-//         isDefault: true,
-//       },
-//       data: {
-//         isDefault: false,
-//       },
-//     });
+    expect(mockDelete).toHaveBeenCalledWith({
+      where: { id: addressId },
+    });
 
-//     expect(result).toEqual(updateResult);
-//   });
-// });
+    expect(mockDelete).toHaveBeenCalledOnce();
+    expect(result).toEqual(addressCreated);
+  });
+
+  it("should throw an error if Prisma delete fails", async () => {
+    mockDelete.mockRejectedValue(mockError);
+
+    await expect(deleteAddress(addressId)).rejects.toThrow(mockError);
+  });
+});
+
+// ======================================================
+// makeDefault
+// ======================================================
+
+describe("makeDefault", () => {
+  it("should remove old default and set the new address as default", async () => {
+    const updateManyResult = {
+      count: 1,
+    };
 
-// // ======================================================
-// // setAddressDefault
-// // ======================================================
+    const defaultAddress = {
+      ...addressCreated,
+      isDefault: true,
+    };
+
+    mockUpdateMany.mockResolvedValue(updateManyResult);
+    mockUpdate.mockResolvedValue(defaultAddress);
+
+    mockTransaction.mockResolvedValue([
+      updateManyResult,
+      defaultAddress,
+    ]);
 
-// describe("setAddressDefault", () => {
-//   it("should set an address as default", async () => {
-//     const defaultAddress = {
-//       ...addressCreated,
-//       isDefault: true,
-//     };
+    const result = await makeDefault(userId, addressId);
 
-//     mockUpdate.mockResolvedValue(defaultAddress);
+    // Check removing the previous default address
+    expect(mockUpdateMany).toHaveBeenCalledWith({
+      where: {
+        userId,
+        isDefault: true,
+      },
+      data: {
+        isDefault: false,
+      },
+    });
 
-//     const result = await setAddressDefault(addressId);
+    // Check setting the new default address
+    expect(mockUpdate).toHaveBeenCalledWith({
+      where: {
+        id: addressId,
+      },
+      data: {
+        isDefault: true,
+      },
+    });
 
-//     expect(mockUpdate).toHaveBeenCalledWith({
-//       where: { id: addressId },
-//       data: { isDefault: true },
-//     });
+    expect(mockTransaction).toHaveBeenCalledOnce();
 
-//     expect(result).toEqual(defaultAddress);
-//   });
-// });
+    expect(result).toEqual(defaultAddress);
+  });
 
-// // ======================================================
-// // setAddressUnDefault
-// // ======================================================
+  it("should throw an error if transaction fails", async () => {
+    mockTransaction.mockRejectedValue(mockError);
 
-// describe("setAddressUnDefault", () => {
-//   it("should remove default status from an address", async () => {
-//     const nonDefaultAddress = {
-//       ...addressCreated,
-//       isDefault: false,
-//     };
+    await expect(
+      makeDefault(userId, addressId)
+    ).rejects.toThrow(mockError);
+  });
+});
 
-//     mockUpdate.mockResolvedValue(nonDefaultAddress);
+// ======================================================
+// setAddressUnDefault
+// ======================================================
 
-//     const result = await setAddressUnDefault(addressId);
+describe("setAddressUnDefault", () => {
+  it("should remove default status from an address", async () => {
+    const nonDefaultAddress = {
+      ...addressCreated,
+      isDefault: false,
+    };
 
-//     expect(mockUpdate).toHaveBeenCalledWith({
-//       where: { id: addressId },
-//       data: { isDefault: false },
-//     });
+    mockUpdate.mockResolvedValue(nonDefaultAddress);
 
-//     expect(result).toEqual(nonDefaultAddress);
-//   });
-// });
+    const result = await setAddressUnDefault(addressId);
 
-// // ======================================================
-// // thereisDefault
-// // ======================================================
+    expect(mockUpdate).toHaveBeenCalledWith({
+      where: { id: addressId },
+      data: { isDefault: false },
+    });
 
-// describe("thereisDefault", () => {
-//   it("should return the user's default address", async () => {
-//     const defaultAddress = {
-//       ...addressCreated,
-//       isDefault: true,
-//     };
+    expect(mockUpdate).toHaveBeenCalledOnce();
+    expect(result).toEqual(nonDefaultAddress);
+  });
 
-//     mockFindFirst.mockResolvedValue(defaultAddress);
+  it("should throw an error if Prisma update fails", async () => {
+    mockUpdate.mockRejectedValue(mockError);
 
-//     const result = await thereisDefault(userId);
+    await expect(
+      setAddressUnDefault(addressId)
+    ).rejects.toThrow(mockError);
+  });
+});
 
-//     expect(mockFindFirst).toHaveBeenCalledWith({
-//       where: {
-//         userId,
-//         isDefault: true,
-//       },
-//     });
+// ======================================================
+// thereisDefault
+// ======================================================
 
-//     expect(result).toEqual(defaultAddress);
-//   });
+describe("thereisDefault", () => {
+  it("should return the user's default address", async () => {
+    const defaultAddress = {
+      ...addressCreated,
+      isDefault: true,
+    };
 
-//   it("should return null if user has no default address", async () => {
-//     mockFindFirst.mockResolvedValue(null);
+    mockFindFirst.mockResolvedValue(defaultAddress);
 
-//     const result = await thereisDefault(userId);
+    const result = await thereisDefault(userId);
 
-//     expect(result).toBeNull();
-//   });
-// });
+    expect(mockFindFirst).toHaveBeenCalledWith({
+      where: {
+        userId,
+        isDefault: true,
+      },
+    });
+
+    expect(mockFindFirst).toHaveBeenCalledOnce();
+    expect(result).toEqual(defaultAddress);
+  });
+
+  it("should return null if user has no default address", async () => {
+    mockFindFirst.mockResolvedValue(null);
+
+    const result = await thereisDefault(userId);
+
+    expect(result).toBeNull();
+  });
+
+  it("should throw an error if Prisma findFirst fails", async () => {
+    mockFindFirst.mockRejectedValue(mockError);
+
+    await expect(thereisDefault(userId)).rejects.toThrow(mockError);
+  });
+});

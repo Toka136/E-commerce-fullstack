@@ -1,486 +1,429 @@
-// import { beforeEach, describe, expect, it, vi } from "vitest";
-// import { Request, Response, NextFunction } from "express";
-
-// // 1. Mock service functions
-// const {
-//   mockAddAddressS,
-//   mockDeleteAddressS,
-//   mockGetAddressesS,
-//   mockGetAddressS,
-//   mockSetAddressDefaultS,
-//   mockUpdateAddressS,
-// } = vi.hoisted(() => ({
-//   mockAddAddressS: vi.fn(),
-//   mockDeleteAddressS: vi.fn(),
-//   mockGetAddressesS: vi.fn(),
-//   mockGetAddressS: vi.fn(),
-//   mockSetAddressDefaultS: vi.fn(),
-//   mockUpdateAddressS: vi.fn(),
-// }));
-
-// vi.mock("../../modules/Address/Address.service", () => ({
-//   addAddressS: mockAddAddressS,
-//   deleteAddressS: mockDeleteAddressS,
-//   getAddressesS: mockGetAddressesS,
-//   getAddressS: mockGetAddressS,
-//   setAddressDefaultS: mockSetAddressDefaultS,
-//   updateAddressS: mockUpdateAddressS,
-// }));
-
-// import {
-//   addAddressC,
-//   deleteAddressC,
-//   getAddressesC,
-//   getAddressC,
-//   setAddressDefaultC,
-//   updateAddressC,
-// } from "../../modules/Address/Address.controller";
-
-// // Test data
-// const userId = "user-123";
-// const addressId = "address-123";
-
-// const addressData = {
-//   street: "Main Street",
-//   city: "Cairo",
-//   country: "Egypt",
-//   isDefault: false,
-// };
-
-// const savedAddress = {
-//   id: addressId,
-//   ...addressData,
-//   userId,
-// };
-
-// const addresses = [savedAddress];
-
-// // Create request and response mocks
-// const createMocks = (
-//   user: { id: string } | null = { id: userId },
-//   body = {},
-//   params: Record<string, string | string[]> = {}
-// ) => {
-//   const req = {
-//     user,
-//     body,
-//     params,
-//   } as unknown as Request;
-
-//   const res = {
-//     status: vi.fn().mockReturnThis(),
-//     json: vi.fn().mockReturnThis(),
-//   } as unknown as Response;
-
-//   const next = vi.fn() as unknown as NextFunction;
-
-//   return { req, res, next };
-// };
-
-// beforeEach(() => {
-//   vi.clearAllMocks();
-// });
-
-// // =====================================
-// // addAddressC
-// // =====================================
-
-// describe("addAddressC", () => {
-//   it("should add address successfully", async () => {
-//     mockAddAddressS.mockResolvedValue(savedAddress);
-
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       addressData
-//     );
-
-//     await addAddressC(req, res, next);
-
-//     expect(mockAddAddressS).toHaveBeenCalledWith(addressData, userId);
-
-//     expect(res.status).toHaveBeenCalledWith(200);
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Request, Response } from "express";
+
+const {
+  mockAddAddressS,
+  mockDeleteAddressS,
+  mockGetAddressesS,
+  mockGetAddressS,
+  mockSetAddressDefaultS,
+  mockUpdateAddressS,
+  mockGetParam,
+  mockGetUserId,
+  mockSendSuccess,
+} = vi.hoisted(() => ({
+  mockAddAddressS: vi.fn(),
+  mockDeleteAddressS: vi.fn(),
+  mockGetAddressesS: vi.fn(),
+  mockGetAddressS: vi.fn(),
+  mockSetAddressDefaultS: vi.fn(),
+  mockUpdateAddressS: vi.fn(),
+  mockGetParam: vi.fn(),
+  mockGetUserId: vi.fn(),
+  mockSendSuccess: vi.fn(),
+}));
+
+vi.mock("../../modules/Address/Address.service", () => ({
+  addAddressS: mockAddAddressS,
+  deleteAddressS: mockDeleteAddressS,
+  getAddressesS: mockGetAddressesS,
+  getAddressS: mockGetAddressS,
+  setAddressDefaultS: mockSetAddressDefaultS,
+  updateAddressS: mockUpdateAddressS,
+}));
+
+vi.mock("../../modules/Address/utils/requestHelpers", () => ({
+  getParam: mockGetParam,
+  getUserId: mockGetUserId,
+  sendSuccess: mockSendSuccess,
+}));
+
+import {
+  addAddressC,
+  deleteAddressC,
+  getAddressesC,
+  getAddressC,
+  setAddressDefaultC,
+  updateAddressC,
+} from "../../modules/Address/Address.controller";
+
+const userId = "user-123";
+const addressId = "address-123";
+
+const addressData = {
+  city: "Cairo",
+  country: "Egypt",
+  addressLine1: "Main Street",
+  isDefault: false,
+};
+
+const savedAddress = {
+  id: addressId,
+  ...addressData,
+  userId,
+};
+
+const addresses = [savedAddress];
+
+const createMocks = (body = {}) => {
+  const req = {
+    body,
+    params: { addressId },
+    user: { id: userId },
+  } as unknown as Request;
+
+  const res = {} as Response;
+
+  return { req, res };
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+
+  mockGetUserId.mockReturnValue(userId);
+  mockGetParam.mockReturnValue(addressId);
+});
+
+// =====================================
+// addAddressC
+// =====================================
+
+describe("addAddressC", () => {
+  it("should add address successfully", async () => {
+    const { req, res } = createMocks(addressData);
+
+    mockAddAddressS.mockResolvedValue(savedAddress);
+
+    await addAddressC(req, res);
+
+    expect(mockGetUserId).toHaveBeenCalledWith(req);
+
+    expect(mockAddAddressS).toHaveBeenCalledWith(
+      addressData,
+      userId
+    );
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Added Successfully",
-//       data: savedAddress,
-//     });
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Address Added Successfully",
+      savedAddress,
+      201
+    );
+  });
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
+  it("should throw error if getUserId fails", async () => {
+    const { req, res } = createMocks(addressData);
+    const error = new Error("You are not logged in");
 
-//   it("should pass an error to next if user is not logged in", async () => {
-//     const { req, res, next } = createMocks(null, addressData);
+    mockGetUserId.mockImplementation(() => {
+      throw error;
+    });
 
-//     await addAddressC(req, res, next);
+    await expect(addAddressC(req, res)).rejects.toThrow(error);
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "You are not logged in",
-//       })
-//     );
+    expect(mockAddAddressS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-//     expect(mockAddAddressS).not.toHaveBeenCalled();
-//     expect(res.status).not.toHaveBeenCalled();
-//   });
+  it("should throw service error", async () => {
+    const { req, res } = createMocks(addressData);
+    const error = new Error("Database Error");
 
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Database Error");
-//     mockAddAddressS.mockRejectedValue(error);
+    mockAddAddressS.mockRejectedValue(error);
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       addressData
-//     );
+    await expect(addAddressC(req, res)).rejects.toThrow(error);
 
-//     await addAddressC(req, res, next);
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
 
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+// =====================================
+// getAddressesC
+// =====================================
 
-// // =====================================
-// // getAddressesC
-// // =====================================
+describe("getAddressesC", () => {
+  it("should return all addresses successfully", async () => {
+    const { req, res } = createMocks();
 
-// describe("getAddressesC", () => {
-//   it("should return all user addresses successfully", async () => {
-//     mockGetAddressesS.mockResolvedValue(addresses);
+    mockGetAddressesS.mockResolvedValue(addresses);
 
-//     const { req, res, next } = createMocks();
+    await getAddressesC(req, res);
 
-//     await getAddressesC(req, res, next);
+    expect(mockGetUserId).toHaveBeenCalledWith(req);
+    expect(mockGetAddressesS).toHaveBeenCalledWith(userId);
 
-//     expect(mockGetAddressesS).toHaveBeenCalledWith(userId);
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Addresses Found Successfully",
+      addresses
+    );
+  });
 
-//     expect(res.status).toHaveBeenCalledWith(200);
+  it("should throw error if getUserId fails", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("You are not logged in");
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Found Successfully",
-//       data: addresses,
-//     });
+    mockGetUserId.mockImplementation(() => {
+      throw error;
+    });
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
+    await expect(getAddressesC(req, res)).rejects.toThrow(error);
 
-//   it("should pass an error to next if user is not logged in", async () => {
-//     const { req, res, next } = createMocks(null);
+    expect(mockGetAddressesS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-//     await getAddressesC(req, res, next);
+  it("should throw service error", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Database Error");
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "You are not logged in",
-//       })
-//     );
+    mockGetAddressesS.mockRejectedValue(error);
 
-//     expect(mockGetAddressesS).not.toHaveBeenCalled();
-//     expect(res.status).not.toHaveBeenCalled();
-//   });
+    await expect(getAddressesC(req, res)).rejects.toThrow(error);
 
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Database Error");
-//     mockGetAddressesS.mockRejectedValue(error);
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
 
-//     const { req, res, next } = createMocks();
+// =====================================
+// getAddressC
+// =====================================
 
-//     await getAddressesC(req, res, next);
+describe("getAddressC", () => {
+  it("should return address successfully", async () => {
+    const { req, res } = createMocks();
 
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+    mockGetAddressS.mockResolvedValue(savedAddress);
 
-// // =====================================
-// // getAddressC
-// // =====================================
+    await getAddressC(req, res);
 
-// describe("getAddressC", () => {
-//   it("should return address successfully", async () => {
-//     mockGetAddressS.mockResolvedValue(savedAddress);
+    expect(mockGetParam).toHaveBeenCalledWith(req, "addressId");
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       { addressId }
-//     );
+    expect(mockGetAddressS).toHaveBeenCalledWith(addressId);
 
-//     await getAddressC(req, res, next);
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Address Found Successfully",
+      savedAddress
+    );
+  });
 
-//     expect(mockGetAddressS).toHaveBeenCalledWith(userId, addressId);
+  it("should throw error if getParam fails", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Address Id is required");
 
-//     expect(res.status).toHaveBeenCalledWith(200);
+    mockGetParam.mockImplementation(() => {
+      throw error;
+    });
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Found Successfully",
-//       data: savedAddress,
-//     });
+    await expect(
+      getAddressC(req, res)
+    ).rejects.toThrow(error);
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
+    expect(mockGetAddressS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-//   it("should pass an error to next if user is not logged in", async () => {
-//     const { req, res, next } = createMocks(null, { addressId });
+  it("should throw service error", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Address Not Found");
 
-//     await getAddressC(req, res, next);
+    mockGetAddressS.mockRejectedValue(error);
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "You are not logged in",
-//       })
-//     );
+    await expect(
+      getAddressC(req, res)
+    ).rejects.toThrow(error);
 
-//     expect(mockGetAddressS).not.toHaveBeenCalled();
-//   });
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
 
-//   it("should pass an error to next if addressId is missing", async () => {
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       {}
-//     );
+// =====================================
+// updateAddressC
+// =====================================
 
-//     await getAddressC(req, res, next);
+describe("updateAddressC", () => {
+  it("should update address successfully", async () => {
+    const { req, res } = createMocks({
+      city: "Alexandria",
+    });
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "Address Id is required",
-//       })
-//     );
+    const updatedAddress = {
+      ...savedAddress,
+      city: "Alexandria",
+    };
 
-//     expect(mockGetAddressS).not.toHaveBeenCalled();
-//     expect(res.status).not.toHaveBeenCalled();
-//   });
+    mockUpdateAddressS.mockResolvedValue(updatedAddress);
 
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Address Not Found");
-//     mockGetAddressS.mockRejectedValue(error);
+    await updateAddressC(req, res);
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       { addressId }
-//     );
+    expect(mockGetParam).toHaveBeenCalledWith(req, "addressId");
 
-//     await getAddressC(req, res, next);
+    expect(mockUpdateAddressS).toHaveBeenCalledWith(
+      addressId,
+      req.body
+    );
 
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Address Updated Successfully",
+      updatedAddress
+    );
+  });
 
-// // =====================================
-// // updateAddressC
-// // =====================================
+  it("should throw error if addressId is missing", async () => {
+    const { req, res } = createMocks(addressData);
+    const error = new Error("Address Id is required");
 
-// describe("updateAddressC", () => {
-//   it("should update address successfully", async () => {
-//     const updatedAddress = {
-//       ...savedAddress,
-//       city: "Alexandria",
-//     };
+    mockGetParam.mockImplementation(() => {
+      throw error;
+    });
 
-//     const updatedData = {
-//       city: "Alexandria",
-//     };
+    await expect(
+      updateAddressC(req, res)
+    ).rejects.toThrow(error);
 
-//     mockUpdateAddressS.mockResolvedValue(updatedAddress);
+    expect(mockUpdateAddressS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       updatedData,
-//       { addressId }
-//     );
+  it("should throw service error", async () => {
+    const { req, res } = createMocks(addressData);
+    const error = new Error("Update Failed");
 
-//     await updateAddressC(req, res, next);
+    mockUpdateAddressS.mockRejectedValue(error);
 
-//     expect(mockUpdateAddressS).toHaveBeenCalledWith(
-//       addressId,
-//       updatedData
-//     );
+    await expect(
+      updateAddressC(req, res)
+    ).rejects.toThrow(error);
 
-//     expect(res.status).toHaveBeenCalledWith(200);
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Updated Successfully",
-//       data: updatedAddress,
-//     });
+// =====================================
+// deleteAddressC
+// =====================================
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
+describe("deleteAddressC", () => {
+  it("should delete address successfully", async () => {
+    const { req, res } = createMocks();
 
-//   it("should pass an error to next if addressId is missing", async () => {
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       addressData,
-//       {}
-//     );
+    mockDeleteAddressS.mockResolvedValue(savedAddress);
 
-//     await updateAddressC(req, res, next);
+    await deleteAddressC(req, res);
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "Address Id is required",
-//       })
-//     );
+    expect(mockGetParam).toHaveBeenCalledWith(req, "addressId");
 
-//     expect(mockUpdateAddressS).not.toHaveBeenCalled();
-//   });
+    expect(mockDeleteAddressS).toHaveBeenCalledWith(addressId);
 
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Update Failed");
-//     mockUpdateAddressS.mockRejectedValue(error);
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Address Deleted Successfully",
+      savedAddress
+    );
+  });
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       addressData,
-//       { addressId }
-//     );
+  it("should throw error if addressId is missing", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Address Id is required");
 
-//     await updateAddressC(req, res, next);
+    mockGetParam.mockImplementation(() => {
+      throw error;
+    });
 
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+    await expect(deleteAddressC(req, res)).rejects.toThrow(error);
 
-// // =====================================
-// // deleteAddressC
-// // =====================================
+    expect(mockDeleteAddressS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-// describe("deleteAddressC", () => {
-//   it("should delete address successfully", async () => {
-//     mockDeleteAddressS.mockResolvedValue(savedAddress);
+  it("should throw service error", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Delete Failed");
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       {},
-//       { addressId }
-//     );
+    mockDeleteAddressS.mockRejectedValue(error);
 
-//     await deleteAddressC(req, res, next);
+    await expect(deleteAddressC(req, res)).rejects.toThrow(error);
 
-//     expect(mockDeleteAddressS).toHaveBeenCalledWith(addressId);
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
 
-//     expect(res.status).toHaveBeenCalledWith(200);
+// =====================================
+// setAddressDefaultC
+// =====================================
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Deleted Successfully",
-//       data: savedAddress,
-//     });
+describe("setAddressDefaultC", () => {
+  it("should set address as default successfully", async () => {
+    const { req, res } = createMocks();
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
+    const defaultAddress = {
+      ...savedAddress,
+      isDefault: true,
+    };
 
-//   it("should pass an error to next if addressId is missing", async () => {
-//     const { req, res, next } = createMocks();
+    mockSetAddressDefaultS.mockResolvedValue(defaultAddress);
 
-//     await deleteAddressC(req, res, next);
+    await setAddressDefaultC(req, res);
 
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "Address Id is required",
-//       })
-//     );
+    expect(mockGetUserId).toHaveBeenCalledWith(req);
+    expect(mockGetParam).toHaveBeenCalledWith(req, "addressId");
 
-//     expect(mockDeleteAddressS).not.toHaveBeenCalled();
-//   });
+    expect(mockSetAddressDefaultS).toHaveBeenCalledWith(
+      userId,
+      addressId
+    );
 
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Delete Failed");
-//     mockDeleteAddressS.mockRejectedValue(error);
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "Address Set as Default Successfully",
+      defaultAddress
+    );
+  });
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       {},
-//       { addressId }
-//     );
+  it("should throw error if getUserId fails", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("You are not logged in");
 
-//     await deleteAddressC(req, res, next);
+    mockGetUserId.mockImplementation(() => {
+      throw error;
+    });
 
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+    await expect(
+      setAddressDefaultC(req, res)
+    ).rejects.toThrow(error);
 
-// // =====================================
-// // setAddressDefaultC
-// // =====================================
+    expect(mockSetAddressDefaultS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-// describe("setAddressDefaultC", () => {
-//   it("should set address as default successfully", async () => {
-//     const defaultAddress = {
-//       ...savedAddress,
-//       isDefault: true,
-//     };
+  it("should throw error if getParam fails", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Address Id is required");
 
-//     mockSetAddressDefaultS.mockResolvedValue(defaultAddress);
+    mockGetParam.mockImplementation(() => {
+      throw error;
+    });
 
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       {},
-//       { addressId }
-//     );
+    await expect(
+      setAddressDefaultC(req, res)
+    ).rejects.toThrow(error);
 
-//     await setAddressDefaultC(req, res, next);
+    expect(mockSetAddressDefaultS).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-//     expect(mockSetAddressDefaultS).toHaveBeenCalledWith(
-//       userId,
-//       addressId
-//     );
+  it("should throw service error", async () => {
+    const { req, res } = createMocks();
+    const error = new Error("Set Default Failed");
 
-//     expect(res.status).toHaveBeenCalledWith(200);
+    mockSetAddressDefaultS.mockRejectedValue(error);
 
-//     expect(res.json).toHaveBeenCalledWith({
-//       status: "success",
-//       message: "Address Set as Default Successfully",
-//       data: defaultAddress,
-//     });
+    await expect(
+      setAddressDefaultC(req, res)
+    ).rejects.toThrow(error);
 
-//     expect(next).not.toHaveBeenCalled();
-//   });
-
-//   it("should pass an error to next if user is not logged in", async () => {
-//     const { req, res, next } = createMocks(
-//       null,
-//       {},
-//       { addressId }
-//     );
-
-//     await setAddressDefaultC(req, res, next);
-
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "You are not logged in",
-//       })
-//     );
-
-//     expect(mockSetAddressDefaultS).not.toHaveBeenCalled();
-//   });
-
-//   it("should pass an error to next if addressId is missing", async () => {
-//     const { req, res, next } = createMocks();
-
-//     await setAddressDefaultC(req, res, next);
-
-//     expect(next).toHaveBeenCalledWith(
-//       expect.objectContaining({
-//         message: "Address Id is required",
-//       })
-//     );
-
-//     expect(mockSetAddressDefaultS).not.toHaveBeenCalled();
-//   });
-
-//   it("should pass service error to next", async () => {
-//     const error = new Error("Set Default Failed");
-//     mockSetAddressDefaultS.mockRejectedValue(error);
-
-//     const { req, res, next } = createMocks(
-//       { id: userId },
-//       {},
-//       { addressId }
-//     );
-
-//     await setAddressDefaultC(req, res, next);
-
-//     expect(next).toHaveBeenCalledWith(error);
-//   });
-// });
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});

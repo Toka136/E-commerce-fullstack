@@ -1,303 +1,351 @@
-// import { beforeEach, describe, expect, it, vi } from "vitest";
-
-// // 1. Mock repository functions
-// const {
-//   mockAddAddress,
-//   mockDeleteAddress,
-//   mockGetAddress,
-//   mockGetAddresses,
-//   mockRemoveDefaultAddress,
-//   mockSetAddressDefault,
-//   mockSetAddressUnDefault,
-//   mockThereisDefault,
-//   mockUpdateAddress,
-// } = vi.hoisted(() => ({
-//   mockAddAddress: vi.fn(),
-//   mockDeleteAddress: vi.fn(),
-//   mockGetAddress: vi.fn(),
-//   mockGetAddresses: vi.fn(),
-//   mockRemoveDefaultAddress: vi.fn(),
-//   mockSetAddressDefault: vi.fn(),
-//   mockSetAddressUnDefault: vi.fn(),
-//   mockThereisDefault: vi.fn(),
-//   mockUpdateAddress: vi.fn(),
-// }));
-
-// vi.mock("../../modules/Address/Address.repo", () => ({
-//   addAddress: mockAddAddress,
-//   deleteAddress: mockDeleteAddress,
-//   getAddress: mockGetAddress,
-//   getAddresses: mockGetAddresses,
-//   removeDefaultAddress: mockRemoveDefaultAddress,
-//   setAddressDefault: mockSetAddressDefault,
-//   setAddressUnDefault: mockSetAddressUnDefault,
-//   thereisDefault: mockThereisDefault,
-//   updateAddress: mockUpdateAddress,
-// }));
-
-// import {
-//   addAddressS,
-//   deleteAddressS,
-//   getAddressS,
-//   getAddressesS,
-//   setAddressDefaultS,
-//   setAddressUnDefaultS,
-//   updateAddressS,
-// } from "../../modules/Address/Address.service";
-
-// // Test data
-// const userId = "user-123";
-// const addressId = "address-123";
-
-// const addressData = {
-//     title: "Home",
-//     addressLine1: "123 Main St",
-//     state: "CA",
-//     postalCode: "90001",
-//     mobile: "1234567890",
-//   street: "Main Street",
-//   city: "Cairo",
-//   country: "Egypt",
-//   isDefault: false,
-// } as Parameters<typeof addAddressS>[0];
-
-// const savedAddress = {
-//   id: addressId,
-//   ...addressData,
-//   userId,
-// };
-
-// const addresses = [savedAddress];
-
-// beforeEach(() => {
-//   vi.clearAllMocks();
-// });
-
-// // =====================================
-// // addAddressS
-// // =====================================
-
-// describe("addAddressS", () => {
-//   it("should add address as default if user has no default address", async () => {
-//     mockThereisDefault.mockResolvedValue(null);
-//     mockAddAddress.mockResolvedValue(savedAddress);
-
-//     const result = await addAddressS(addressData, userId);
-
-//     expect(mockThereisDefault).toHaveBeenCalledWith(userId);
-
-//     expect(mockAddAddress).toHaveBeenCalledWith({
-//       address: expect.objectContaining({
-//         isDefault: true,
-//       }),
-//       userId,
-//     });
-
-//     expect(result).toEqual(savedAddress);
-//   });
-
-//   it("should add address as non-default if user already has a default address", async () => {
-//     mockThereisDefault.mockResolvedValue(savedAddress);
-//     mockAddAddress.mockResolvedValue(savedAddress);
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// ==================== Mocks ====================
+
+const {
+  mockAddAddress,
+  mockDeleteAddress,
+  mockGetAddress,
+  mockGetAddresses,
+  mockMakeDefault,
+  mockSetAddressUnDefault,
+  mockThereisDefault,
+  mockUpdateAddress,
+} = vi.hoisted(() => ({
+  mockAddAddress: vi.fn(),
+  mockDeleteAddress: vi.fn(),
+  mockGetAddress: vi.fn(),
+  mockGetAddresses: vi.fn(),
+  mockMakeDefault: vi.fn(),
+  mockSetAddressUnDefault: vi.fn(),
+  mockThereisDefault: vi.fn(),
+  mockUpdateAddress: vi.fn(),
+}));
+
+vi.mock("../../modules/Address/Address.repo", () => ({
+  addAddress: mockAddAddress,
+  deleteAddress: mockDeleteAddress,
+  getAddress: mockGetAddress,
+  getAddresses: mockGetAddresses,
+  makeDefault: mockMakeDefault,
+  setAddressUnDefault: mockSetAddressUnDefault,
+  thereisDefault: mockThereisDefault,
+  updateAddress: mockUpdateAddress,
+}));
+
+import {
+  addAddressS,
+  deleteAddressS,
+  getAddressS,
+  getAddressesS,
+  setAddressDefaultS,
+  setAddressUnDefaultS,
+  updateAddressS,
+} from "../../modules/Address/Address.service";
+
+// ==================== Test Data ====================
+
+const userId = "user-123";
+const addressId = "address-123";
+
+const addressData = {
+  title: "Home",
+  addressLine1: "123 Main St",
+  addressLine2: "Apt 4B",
+  state: "Giza",
+  postalCode: "12345",
+  mobile: "1234567890",
+  city: "Cairo",
+  country: "Egypt",
+  isDefault: false,
+} as Parameters<typeof addAddressS>[0];
+
+const savedAddress = {
+  id: addressId,
+  ...addressData,
+  userId,
+};
+
+const addresses = [savedAddress];
+
+const mockError = new Error("Database Error");
+
+// ==================== Reset Mocks ====================
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+// =====================================
+// addAddressS
+// =====================================
+
+describe("addAddressS", () => {
+  it("should add address as default if user has no default address", async () => {
+    mockThereisDefault.mockResolvedValue(null);
+    mockAddAddress.mockResolvedValue({
+      ...savedAddress,
+      isDefault: true,
+    });
+
+    const result = await addAddressS({ ...addressData }, userId);
+
+    expect(mockThereisDefault).toHaveBeenCalledWith(userId);
+
+    expect(mockAddAddress).toHaveBeenCalledWith({
+      address: expect.objectContaining({
+        isDefault: true,
+      }),
+      userId,
+    });
+
+    expect(mockAddAddress).toHaveBeenCalledOnce();
 
-//     const result = await addAddressS(addressData, userId);
+    expect(result).toEqual({
+      ...savedAddress,
+      isDefault: true,
+    });
+  });
 
-//     expect(mockThereisDefault).toHaveBeenCalledWith(userId);
+  it("should add address as non-default if user already has a default address", async () => {
+    mockThereisDefault.mockResolvedValue(savedAddress);
+    mockAddAddress.mockResolvedValue({
+      ...savedAddress,
+      isDefault: false,
+    });
 
-//     expect(mockAddAddress).toHaveBeenCalledWith({
-//       address: expect.objectContaining({
-//         isDefault: false,
-//       }),
-//       userId,
-//     });
+    const result = await addAddressS({ ...addressData }, userId);
 
-//     expect(result).toEqual(savedAddress);
-//   });
+    expect(mockThereisDefault).toHaveBeenCalledWith(userId);
 
-//   it("should throw an error if thereisDefault fails", async () => {
-//     const error = new Error("Database Error");
+    expect(mockAddAddress).toHaveBeenCalledWith({
+      address: expect.objectContaining({
+        isDefault: false,
+      }),
+      userId,
+    });
 
-//     mockThereisDefault.mockRejectedValue(error);
+    expect(result).toEqual({
+      ...savedAddress,
+      isDefault: false,
+    });
+  });
 
-//     await expect(addAddressS(addressData, userId)).rejects.toThrow(
-//       "Database Error"
-//     );
+  it("should throw an error if thereisDefault fails", async () => {
+    mockThereisDefault.mockRejectedValue(mockError);
 
-//     expect(mockAddAddress).not.toHaveBeenCalled();
-//   });
-// });
+    await expect(
+      addAddressS({ ...addressData }, userId)
+    ).rejects.toThrow(mockError);
 
-// // =====================================
-// // getAddressesS
-// // =====================================
+    expect(mockThereisDefault).toHaveBeenCalledWith(userId);
+    expect(mockAddAddress).not.toHaveBeenCalled();
+  });
 
-// describe("getAddressesS", () => {
-//   it("should return all addresses of the user", async () => {
-//     mockGetAddresses.mockResolvedValue(addresses);
+  it("should throw an error if adding address fails", async () => {
+    mockThereisDefault.mockResolvedValue(null);
+    mockAddAddress.mockRejectedValue(mockError);
 
-//     const result = await getAddressesS(userId);
+    await expect(
+      addAddressS({ ...addressData }, userId)
+    ).rejects.toThrow(mockError);
 
-//     expect(mockGetAddresses).toHaveBeenCalledWith(userId);
-//     expect(result).toEqual(addresses);
-//   });
+    expect(mockThereisDefault).toHaveBeenCalledOnce();
+    expect(mockAddAddress).toHaveBeenCalledOnce();
+  });
+});
 
-//   it("should return empty array if user has no addresses", async () => {
-//     mockGetAddresses.mockResolvedValue([]);
+// =====================================
+// getAddressesS
+// =====================================
 
-//     const result = await getAddressesS(userId);
+describe("getAddressesS", () => {
+  it("should return all addresses of the user", async () => {
+    mockGetAddresses.mockResolvedValue(addresses);
 
-//     expect(result).toEqual([]);
-//   });
-// });
+    const result = await getAddressesS(userId);
 
-// // =====================================
-// // getAddressS
-// // =====================================
+    expect(mockGetAddresses).toHaveBeenCalledWith(userId);
+    expect(mockGetAddresses).toHaveBeenCalledOnce();
 
-// describe("getAddressS", () => {
-//   it("should return address if it belongs to the user", async () => {
-//     mockGetAddress.mockResolvedValue(savedAddress);
+    expect(result).toEqual(addresses);
+  });
 
-//     const result = await getAddressS(userId, addressId);
+  it("should return empty array if user has no addresses", async () => {
+    mockGetAddresses.mockResolvedValue([]);
 
-//     expect(mockGetAddress).toHaveBeenCalledWith(addressId);
-//     expect(result).toEqual(savedAddress);
-//   });
+    const result = await getAddressesS(userId);
 
-//   it("should throw an error if address belongs to another user", async () => {
-//     mockGetAddress.mockResolvedValue({
-//       ...savedAddress,
-//       userId: "another-user",
-//     });
+    expect(result).toEqual([]);
+  });
 
-//     await expect(
-//       getAddressS(userId, addressId)
-//     ).rejects.toThrow("You are not authorized");
+  it("should throw an error if getting addresses fails", async () => {
+    mockGetAddresses.mockRejectedValue(mockError);
 
-//     expect(mockGetAddress).toHaveBeenCalledWith(addressId);
-//   });
+    await expect(getAddressesS(userId)).rejects.toThrow(mockError);
+  });
+});
 
-//   it("should return null if address does not exist", async () => {
-//     mockGetAddress.mockResolvedValue(null);
+// =====================================
+// getAddressS
+// =====================================
 
-//     const result = await getAddressS(userId, addressId);
+describe("getAddressS", () => {
+  it("should return address successfully", async () => {
+    mockGetAddress.mockResolvedValue(savedAddress);
 
-//     expect(result).toBeNull();
-//   });
-// });
+    const result = await getAddressS(addressId);
 
-// // =====================================
-// // updateAddressS
-// // =====================================
+    expect(mockGetAddress).toHaveBeenCalledWith(addressId);
+    expect(mockGetAddress).toHaveBeenCalledOnce();
 
-// describe("updateAddressS", () => {
-//   it("should update address and add updatedAt", async () => {
-//     const updatedData = {
-//       city: "Alexandria",
-//       street: "New Street",
-//       updatedAt: new Date(),
-    
-//     } as Parameters<typeof updateAddressS>[1];
+    expect(result).toEqual(savedAddress);
+  });
 
-//     mockUpdateAddress.mockResolvedValue({
-//       ...savedAddress,
-//       ...updatedData,
-//     });
+  it("should return null if address does not exist", async () => {
+    mockGetAddress.mockResolvedValue(null);
 
-//     const result = await updateAddressS(addressId, updatedData);
+    const result = await getAddressS(addressId);
 
-//     expect(mockUpdateAddress).toHaveBeenCalledWith(
-//       addressId,
-//       expect.objectContaining({
-//         ...updatedData,
-//         updatedAt: expect.any(Date),
-//       })
-//     );
+    expect(result).toBeNull();
+  });
 
-//     expect(result).toEqual({
-//       ...savedAddress,
-//       ...updatedData,
-//     });
-//   });
-// });
+  it("should throw an error if getting address fails", async () => {
+    mockGetAddress.mockRejectedValue(mockError);
 
-// // =====================================
-// // setAddressDefaultS
-// // =====================================
+    await expect(getAddressS(addressId)).rejects.toThrow(mockError);
+  });
+});
 
-// describe("setAddressDefaultS", () => {
-//   it("should remove previous default address then set the new one as default", async () => {
-//     mockRemoveDefaultAddress.mockResolvedValue({ count: 1 });
-//     mockSetAddressDefault.mockResolvedValue({
-//       ...savedAddress,
-//       isDefault: true,
-//     });
+// =====================================
+// updateAddressS
+// =====================================
 
-//     const result = await setAddressDefaultS(userId, addressId);
+describe("updateAddressS", () => {
+  it("should update address and add updatedAt", async () => {
+    mockUpdateAddress.mockResolvedValue(savedAddress);
 
-//     expect(mockRemoveDefaultAddress).toHaveBeenCalledWith(userId);
-//     expect(mockSetAddressDefault).toHaveBeenCalledWith(addressId);
+    const updatedData = {
+      city: "Alexandria",
+      addressLine1: "New Street",
+    } as Parameters<typeof updateAddressS>[1];
 
-//     // Make sure the previous default is removed first
-//     const removeCallOrder =
-//     mockRemoveDefaultAddress.mock.invocationCallOrder[0];
+    const result = await updateAddressS(addressId, updatedData);
 
-//     const setCallOrder =
-//     mockSetAddressDefault.mock.invocationCallOrder[0];
+    expect(mockUpdateAddress).toHaveBeenCalledWith(
+      addressId,
+      expect.objectContaining({
+        ...updatedData,
+        updatedAt: expect.any(Date),
+      })
+    );
 
-//     expect(removeCallOrder).toBeDefined();
-//     expect(setCallOrder).toBeDefined();
+    expect(mockUpdateAddress).toHaveBeenCalledOnce();
+    expect(result).toEqual(savedAddress);
+  });
 
-//     expect(removeCallOrder!).toBeLessThan(setCallOrder!);
-    
-//   });
+  it("should throw an error if updating address fails", async () => {
+    const updatedData = {
+      city: "Alexandria",
+    } as Parameters<typeof updateAddressS>[1];
 
-//   it("should not set new default if removing previous default fails", async () => {
-//     mockRemoveDefaultAddress.mockRejectedValue(
-//       new Error("Database Error")
-//     );
+    mockUpdateAddress.mockRejectedValue(mockError);
 
-//     await expect(
-//       setAddressDefaultS(userId, addressId)
-//     ).rejects.toThrow("Database Error");
+    await expect(
+      updateAddressS(addressId, updatedData)
+    ).rejects.toThrow(mockError);
 
-//     expect(mockSetAddressDefault).not.toHaveBeenCalled();
-//   });
-// });
+    expect(mockUpdateAddress).toHaveBeenCalledOnce();
+  });
+});
 
-// // =====================================
-// // setAddressUnDefaultS
-// // =====================================
+// =====================================
+// setAddressDefaultS
+// =====================================
 
-// describe("setAddressUnDefaultS", () => {
-//   it("should set address as non-default", async () => {
-//     mockSetAddressUnDefault.mockResolvedValue({
-//       ...savedAddress,
-//       isDefault: false,
-//     });
+describe("setAddressDefaultS", () => {
+  it("should make address default successfully", async () => {
+    const defaultAddress = {
+      ...savedAddress,
+      isDefault: true,
+    };
 
-//     const result = await setAddressUnDefaultS(addressId);
+    mockMakeDefault.mockResolvedValue(defaultAddress);
 
-//     expect(mockSetAddressUnDefault).toHaveBeenCalledWith(addressId);
+    const result = await setAddressDefaultS(userId, addressId);
 
-//     expect(result).toEqual({
-//       ...savedAddress,
-//       isDefault: false,
-//     });
-//   });
-// });
+    expect(mockMakeDefault).toHaveBeenCalledWith(userId, addressId);
+    expect(mockMakeDefault).toHaveBeenCalledOnce();
 
-// // =====================================
-// // deleteAddressS
-// // =====================================
+    expect(result).toEqual(defaultAddress);
+  });
 
-// describe("deleteAddressS", () => {
-//   it("should delete address", async () => {
-//     mockDeleteAddress.mockResolvedValue(savedAddress);
+  it("should throw an error if makeDefault fails", async () => {
+    mockMakeDefault.mockRejectedValue(mockError);
 
-//     const result = await deleteAddressS(addressId);
+    await expect(
+      setAddressDefaultS(userId, addressId)
+    ).rejects.toThrow(mockError);
 
-//     expect(mockDeleteAddress).toHaveBeenCalledWith(addressId);
-//     expect(result).toEqual(savedAddress);
-//   });
-// });
+    expect(mockMakeDefault).toHaveBeenCalledWith(userId, addressId);
+  });
+});
+
+// =====================================
+// setAddressUnDefaultS
+// =====================================
+
+describe("setAddressUnDefaultS", () => {
+  it("should set address as non-default", async () => {
+    const nonDefaultAddress = {
+      ...savedAddress,
+      isDefault: false,
+    };
+
+    mockSetAddressUnDefault.mockResolvedValue(nonDefaultAddress);
+
+    const result = await setAddressUnDefaultS(addressId);
+
+    expect(mockSetAddressUnDefault).toHaveBeenCalledWith(addressId);
+    expect(mockSetAddressUnDefault).toHaveBeenCalledOnce();
+
+    expect(result).toEqual(nonDefaultAddress);
+  });
+
+  it("should throw an error if setting address as non-default fails", async () => {
+    mockSetAddressUnDefault.mockRejectedValue(mockError);
+
+    await expect(
+      setAddressUnDefaultS(addressId)
+    ).rejects.toThrow(mockError);
+
+    expect(mockSetAddressUnDefault).toHaveBeenCalledWith(addressId);
+  });
+});
+
+// =====================================
+// deleteAddressS
+// =====================================
+
+describe("deleteAddressS", () => {
+  it("should delete address successfully", async () => {
+    mockDeleteAddress.mockResolvedValue(savedAddress);
+
+    const result = await deleteAddressS(addressId);
+
+    expect(mockDeleteAddress).toHaveBeenCalledWith(addressId);
+    expect(mockDeleteAddress).toHaveBeenCalledOnce();
+
+    expect(result).toEqual(savedAddress);
+  });
+
+  it("should throw an error if deleting address fails", async () => {
+    mockDeleteAddress.mockRejectedValue(mockError);
+
+    await expect(
+      deleteAddressS(addressId)
+    ).rejects.toThrow(mockError);
+
+    expect(mockDeleteAddress).toHaveBeenCalledWith(addressId);
+  });
+});

@@ -131,6 +131,7 @@ export const cancelOrder = async (
 export const updateOrderPaymentStatus=async(id:string,paymentStatus:paymentStatus,tx:Prisma.TransactionClient=prisma)=>{
   return await tx.order.update({where:{id},data:{paymentStatus:paymentStatus}})
 }
+
 export const getRevenue = async () => {
   const result = await prisma.order.aggregate({
     where: {

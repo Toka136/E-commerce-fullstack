@@ -1,21 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 
-// Mocks
 const {
   mockSRegister,
   mockSLogin,
   mockSRefreshToken,
+  mockSetAuthCookies,
+  mockSendSuccess,
 } = vi.hoisted(() => ({
   mockSRegister: vi.fn(),
   mockSLogin: vi.fn(),
   mockSRefreshToken: vi.fn(),
+  mockSetAuthCookies: vi.fn(),
+  mockSendSuccess: vi.fn(),
 }));
 
 vi.mock("../../modules/Auth/Auth.service", () => ({
   S_register: mockSRegister,
   S_login: mockSLogin,
   S_refreshToken: mockSRefreshToken,
+}));
+
+vi.mock("../../modules/Auth/utils/authCookies", () => ({
+  setAuthCookies: mockSetAuthCookies,
+}));
+
+vi.mock("../../modules/Address/utils/requestHelpers", () => ({
+  sendSuccess: mockSendSuccess,
 }));
 
 import {
@@ -25,6 +36,9 @@ import {
   C_refreshToken,
   C_authMe,
 } from "../../modules/Auth/Auth.controller";
+
+// Test Data
+
 const userData = {
   userName: "Toka",
   email: "toka@example.com",
@@ -61,206 +75,276 @@ const mockFile = {
 } as Express.Multer.File;
 
 const mockError = new Error("Something went wrong");
-const mockRequest = {
-  body: userData,
-  file: mockFile,
-  cookies: {
-    refreshToken,
-  },
-  user: existingUser,
-} as unknown as Request;
 
-const mockResponse = {
-  status: vi.fn().mockReturnThis(),
-  json: vi.fn().mockReturnThis(),
-  cookie: vi.fn().mockReturnThis(),
-  clearCookie: vi.fn().mockReturnThis(),
-} as unknown as Response;
+// Create mocks
 
-const mockNext = vi.fn() as NextFunction;
+const createMocks = (
+  body = userData,
+  file = mockFile,
+  user?: typeof existingUser,
+  cookies: { refreshToken?: string } = { refreshToken }
+) => {
+  const req = {
+    body,
+    file,
+    ...(user ? { user } : {}),
+    cookies,
+  } as unknown as Request;
+
+  const mockClearCookie = vi.fn().mockReturnThis();
+
+  const res = {
+    clearCookie: mockClearCookie,
+  } as unknown as Response;
+
+  return { req, res, mockClearCookie };
+};
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 
   mockSRegister.mockResolvedValue(registerResult);
   mockSLogin.mockResolvedValue(loginResult);
   mockSRefreshToken.mockResolvedValue(loginResult);
 });
+
+// =====================================
+// C_register
+// =====================================
+
 describe("C_register", () => {
   it("should register user successfully", async () => {
-    await C_register(mockRequest, mockResponse, mockNext);
+    const { req, res } = createMocks();
+
+    await C_register(req, res);
 
     expect(mockSRegister).toHaveBeenCalledWith(
       userData,
       mockFile
     );
 
-    expect(mockResponse.status).toHaveBeenCalledWith(201);
-
-    expect(mockResponse.json).toHaveBeenCalledWith({
-      status: "success",
-      message: "User Created Successfully",
-      data: registerResult,
-    });
-
-    expect(mockNext).not.toHaveBeenCalled();
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "User Created Successfully",
+      registerResult,
+      201
+    );
   });
 
-  it("should pass error to next if registration fails", async () => {
+  it("should throw error if registration fails", async () => {
+    const { req, res } = createMocks();
+
     mockSRegister.mockRejectedValue(mockError);
 
-    await C_register(mockRequest, mockResponse, mockNext);
+    await expect(
+      C_register(req, res)
+    ).rejects.toThrow(mockError);
 
-    expect(mockNext).toHaveBeenCalledWith(mockError);
-
-    expect(mockResponse.status).not.toHaveBeenCalled();
-    expect(mockResponse.json).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
   });
 });
+
+// =====================================
+// C_login
+// =====================================
+
 describe("C_login", () => {
   it("should login successfully and set cookies", async () => {
-    await C_login(mockRequest, mockResponse, mockNext);
+    const { req, res } = createMocks();
+
+    await C_login(req, res);
 
     expect(mockSLogin).toHaveBeenCalledWith(userData);
 
-    expect(mockResponse.cookie).toHaveBeenNthCalledWith(
-      1,
-      "accessToken",
-      accessToken,
-      {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      }
+    expect(mockSetAuthCookies).toHaveBeenCalledWith(
+      res,
+      loginResult
     );
 
-    expect(mockResponse.cookie).toHaveBeenNthCalledWith(
-      2,
-      "refreshToken",
-      refreshToken,
-      {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      }
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "User Logged In Successfully",
+      loginResult
     );
-
-    expect(mockResponse.status).toHaveBeenCalledWith(200);
-
-    expect(mockResponse.json).toHaveBeenCalledWith({
-      status: "success",
-      message: "User Logged In Successfully",
-      data: loginResult,
-    });
-
-    expect(mockNext).not.toHaveBeenCalled();
   });
 
-  it("should pass error to next if login fails", async () => {
+  it("should throw error if login fails", async () => {
+    const { req, res } = createMocks();
+
     mockSLogin.mockRejectedValue(mockError);
 
-    await C_login(mockRequest, mockResponse, mockNext);
+    await expect(
+      C_login(req, res)
+    ).rejects.toThrow(mockError);
 
-    expect(mockSLogin).toHaveBeenCalledWith(userData);
+    expect(mockSetAuthCookies).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-    expect(mockNext).toHaveBeenCalledWith(mockError);
+  it("should throw error if setting cookies fails", async () => {
+    const { req, res } = createMocks();
 
-    expect(mockResponse.cookie).not.toHaveBeenCalled();
-    expect(mockResponse.status).not.toHaveBeenCalled();
-    expect(mockResponse.json).not.toHaveBeenCalled();
+    mockSetAuthCookies.mockImplementation(() => {
+      throw mockError;
+    });
+
+    await expect(
+      C_login(req, res)
+    ).rejects.toThrow(mockError);
+
+    expect(mockSLogin).toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
   });
 });
+
+// =====================================
+// C_logout
+// =====================================
+
 describe("C_logout", () => {
   it("should clear cookies and logout successfully", async () => {
-    await C_logout(mockRequest, mockResponse, mockNext);
+    const { req, res, mockClearCookie } = createMocks();
 
-    expect(mockResponse.clearCookie).toHaveBeenNthCalledWith(
+    await C_logout(req, res);
+
+    expect(mockClearCookie).toHaveBeenNthCalledWith(
       1,
       "accessToken"
     );
 
-    expect(mockResponse.clearCookie).toHaveBeenNthCalledWith(
+    expect(mockClearCookie).toHaveBeenNthCalledWith(
       2,
       "refreshToken"
     );
 
-    expect(mockResponse.status).toHaveBeenCalledWith(200);
-
-    expect(mockResponse.json).toHaveBeenCalledWith({
-      status: "success",
-      message: "User Logged Out Successfully",
-    });
-
-    expect(mockNext).not.toHaveBeenCalled();
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "User Logged Out Successfully"
+    );
   });
 
-  it("should pass error to next if logout fails", async () => {
-    mockResponse.clearCookie = vi.fn(() => {
+  it("should throw error if clearing cookie fails", async () => {
+    const { req, res, mockClearCookie } = createMocks();
+
+    mockClearCookie.mockImplementation(() => {
       throw mockError;
-    }) as any;
+    });
 
-    await C_logout(mockRequest, mockResponse, mockNext);
+    await expect(
+      C_logout(req, res)
+    ).rejects.toThrow(mockError);
 
-    expect(mockNext).toHaveBeenCalledWith(mockError);
-
-    expect(mockResponse.status).not.toHaveBeenCalled();
-    expect(mockResponse.json).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
   });
 });
+
+// =====================================
+// C_refreshToken
+// =====================================
+
 describe("C_refreshToken", () => {
   it("should refresh tokens successfully and set cookies", async () => {
-    await C_refreshToken(mockRequest, mockResponse, mockNext);
+    const { req, res } = createMocks();
 
-    expect(mockSRefreshToken).toHaveBeenCalledWith(refreshToken);
+    await C_refreshToken(req, res);
 
-    expect(mockResponse.cookie).toHaveBeenNthCalledWith(
-      1,
-      "accessToken",
-      accessToken,
-      {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge: 1 * 24 * 60 * 60 * 1000,
-      }
+    expect(mockSRefreshToken).toHaveBeenCalledWith(
+      refreshToken
     );
 
-    expect(mockResponse.cookie).toHaveBeenNthCalledWith(
-      2,
-      "refreshToken",
-      refreshToken,
-      {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      }
+    expect(mockSetAuthCookies).toHaveBeenCalledWith(
+      res,
+      loginResult
     );
 
-    expect(mockResponse.status).toHaveBeenCalledWith(200);
-
-    expect(mockResponse.json).toHaveBeenCalledWith({
-      status: "success",
-      message: "token  refreshed Successfully",
-      data: loginResult,
-    });
-
-    expect(mockNext).not.toHaveBeenCalled();
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "token  refreshed Successfully",
+      loginResult
+    );
   });
 
-  it("should pass error to next if refresh token fails", async () => {
+  it("should throw error if refresh token fails", async () => {
+    const { req, res } = createMocks();
+
     mockSRefreshToken.mockRejectedValue(mockError);
 
-    await C_refreshToken(mockRequest, mockResponse, mockNext);
+    await expect(
+      C_refreshToken(req, res)
+    ).rejects.toThrow(mockError);
 
-    expect(mockSRefreshToken).toHaveBeenCalledWith(refreshToken);
+    expect(mockSetAuthCookies).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
 
-    expect(mockNext).toHaveBeenCalledWith(mockError);
+  it("should throw error if refresh token cookie is missing", async () => {
+    const { req, res } = createMocks(
+      userData,
+      mockFile,
+      existingUser,
+      {}
+    );
 
-    expect(mockResponse.cookie).not.toHaveBeenCalled();
-    expect(mockResponse.status).not.toHaveBeenCalled();
-    expect(mockResponse.json).not.toHaveBeenCalled();
+    mockSRefreshToken.mockRejectedValue(
+      new Error("Refresh Token Not Found")
+    );
+
+    await expect(
+      C_refreshToken(req, res)
+    ).rejects.toThrow("Refresh Token Not Found");
+
+    expect(mockSRefreshToken).toHaveBeenCalledWith(undefined);
+    expect(mockSetAuthCookies).not.toHaveBeenCalled();
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+
+  it("should throw error if setting cookies fails", async () => {
+    const { req, res } = createMocks();
+
+    mockSetAuthCookies.mockImplementation(() => {
+      throw mockError;
+    });
+
+    await expect(
+      C_refreshToken(req, res)
+    ).rejects.toThrow(mockError);
+
+    expect(mockSendSuccess).not.toHaveBeenCalled();
+  });
+});
+
+// =====================================
+// C_authMe
+// =====================================
+
+describe("C_authMe", () => {
+  it("should return authenticated user successfully", async () => {
+    const { req, res } = createMocks(
+      userData,
+      mockFile,
+      existingUser
+    );
+
+    await C_authMe(req, res);
+
+    expect(mockSendSuccess).toHaveBeenCalledWith(
+      res,
+      "User Found Successfully",
+      existingUser
+    );
+  });
+
+  it("should throw error if user is not logged in", async () => {
+    const { req, res } = createMocks(
+      userData,
+      mockFile,
+      undefined
+    );
+
+    await expect(
+      C_authMe(req, res)
+    ).rejects.toThrow("You are not logged in");
+
+    expect(mockSendSuccess).not.toHaveBeenCalled();
   });
 });

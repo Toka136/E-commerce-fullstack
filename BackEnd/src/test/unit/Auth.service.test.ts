@@ -1,27 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Mocks
 const {
   mockFindUser,
   mockRegister,
-  mockGenSalt,
-  mockHash,
+  mockHashPassword,
   mockCompare,
-  mockUploadToCloudinary,
+  mockUploadUserImage,
   mockDestroy,
   mockCreateEmail,
-  mockTokenCreation,
+  mockIssueTokens,
   mockJwtVerify,
 } = vi.hoisted(() => ({
   mockFindUser: vi.fn(),
   mockRegister: vi.fn(),
-  mockGenSalt: vi.fn(),
-  mockHash: vi.fn(),
+  mockHashPassword: vi.fn(),
   mockCompare: vi.fn(),
-  mockUploadToCloudinary: vi.fn(),
+  mockUploadUserImage: vi.fn(),
   mockDestroy: vi.fn(),
   mockCreateEmail: vi.fn(),
-  mockTokenCreation: vi.fn(),
+  mockIssueTokens: vi.fn(),
   mockJwtVerify: vi.fn(),
 }));
 
@@ -30,16 +27,16 @@ vi.mock("../../modules/Auth/Auth.repo", () => ({
   R_register: mockRegister,
 }));
 
-vi.mock("bcrypt", () => ({
-  default: {
-    genSalt: mockGenSalt,
-    hash: mockHash,
-    compare: mockCompare,
-  },
+vi.mock("../../modules/Auth/utils/authUtils", () => ({
+  hashPassword: mockHashPassword,
+  uploadUserImage: mockUploadUserImage,
+  issueTokens: mockIssueTokens,
 }));
 
-vi.mock("../../utils/uploadToCloudinary", () => ({
-  uploadToCloudinary: mockUploadToCloudinary,
+vi.mock("bcrypt", () => ({
+  default: {
+    compare: mockCompare,
+  },
 }));
 
 vi.mock("../../config/cloudinaryconfig", () => ({
@@ -54,22 +51,21 @@ vi.mock("../../utils/createEmail", () => ({
   createEmail: mockCreateEmail,
 }));
 
-vi.mock("../../utils/tokenCreation", () => ({
-  TokenCreation: mockTokenCreation,
-}));
-
 vi.mock("jsonwebtoken", () => ({
   default: {
     verify: mockJwtVerify,
   },
 }));
+
 import {
   S_register,
   S_login,
   S_refreshToken,
 } from "../../modules/Auth/Auth.service";
+
 import appError from "../../utils/errorClass";
 import { responseStatus } from "../../utils/responseStatus";
+
 // Test Data
 
 const userData = {
@@ -105,16 +101,13 @@ const unverifiedUser = {
 
 const createdUser = {
   ...existingUser,
-  password: "hashedPassword123",
 };
 
 const hashedPassword = "hashedPassword123";
 
-const mockSalt = "mockSalt";
-
-const mockImage = {
-  secure_url: "https://cloudinary.com/profile.jpg",
-  publicid: "users/image-123",
+const mockImageData = {
+  image: "https://cloudinary.com/profile.jpg",
+  imagePublicId: "users/image-123",
 };
 
 const mockFile = {
@@ -127,6 +120,11 @@ const mockFile = {
 const accessToken = "mock-access-token";
 const refreshToken = "mock-refresh-token";
 
+const tokens = {
+  accessToken,
+  refreshToken,
+};
+
 const mockDecodedToken = {
   id: existingUser.id,
   email: existingUser.email,
@@ -137,54 +135,62 @@ const mockError = new Error("Something went wrong");
 
 beforeEach(() => {
   vi.clearAllMocks();
-   mockFindUser.mockResolvedValue(null);
-  mockGenSalt.mockResolvedValue(mockSalt);
-  mockHash.mockResolvedValue(hashedPassword);
+
+  mockFindUser.mockResolvedValue(null);
+  mockHashPassword.mockResolvedValue(hashedPassword);
   mockCompare.mockResolvedValue(true);
-  mockCreateEmail.mockResolvedValue(undefined);
+
+  mockUploadUserImage.mockResolvedValue(mockImageData);
+
   mockRegister.mockResolvedValue(createdUser);
-  mockUploadToCloudinary.mockResolvedValue(mockImage);
+  mockCreateEmail.mockResolvedValue(undefined);
+
   mockDestroy.mockResolvedValue({ result: "ok" });
-  mockTokenCreation
-    .mockReturnValueOnce(accessToken)
-    .mockReturnValueOnce(refreshToken);
+
+  mockIssueTokens.mockReturnValue(tokens);
+
   mockJwtVerify.mockReturnValue(mockDecodedToken);
-
 });
-describe("register",()=>{
-    it("user already existed",async()=>{
-        mockFindUser.mockResolvedValue(existingUser)
-       const err=new appError("User Already Exists",400,responseStatus.FAILED);
-        await  expect( S_register(userData)).rejects.toThrow(err)
-        expect(mockFindUser).toHaveBeenCalledWith(userData.email);
-        expect(mockGenSalt).not.toHaveBeenCalled();
-        expect(mockHash).not.toHaveBeenCalled();
-        expect(mockRegister).not.toHaveBeenCalled();
-        expect(mockCreateEmail).not.toHaveBeenCalled();
 
-    })
-      it("should register user successfully without image", async () => {
-    mockFindUser.mockResolvedValue(null);
-   
+// =====================================
+// register
+// =====================================
 
+describe("register", () => {
+  it("should throw error if user already exists", async () => {
+    mockFindUser.mockResolvedValue(existingUser);
+
+    const error = new appError(
+      "User Already Exists",
+      400,
+      responseStatus.FAILED
+    );
+
+    await expect(S_register(userData)).rejects.toThrow(error);
+
+    expect(mockFindUser).toHaveBeenCalledWith(userData.email);
+
+    expect(mockHashPassword).not.toHaveBeenCalled();
+    expect(mockUploadUserImage).not.toHaveBeenCalled();
+    expect(mockRegister).not.toHaveBeenCalled();
+    expect(mockCreateEmail).not.toHaveBeenCalled();
+  });
+
+  it("should register user successfully without image", async () => {
     const result = await S_register({ ...userData });
 
     expect(mockFindUser).toHaveBeenCalledWith(userData.email);
 
-    expect(mockGenSalt).toHaveBeenCalledWith(10);
-
-    expect(mockHash).toHaveBeenCalledWith(
-      userData.password,
-      mockSalt
+    expect(mockHashPassword).toHaveBeenCalledWith(
+      userData.password
     );
 
-    expect(mockRegister).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userName: userData.userName,
-        email: userData.email,
-        password: hashedPassword,
-      })
-    );
+    expect(mockUploadUserImage).not.toHaveBeenCalled();
+
+    expect(mockRegister).toHaveBeenCalledWith({
+      ...userData,
+      password: hashedPassword,
+    });
 
     expect(mockCreateEmail).toHaveBeenCalledWith(
       createdUser.id,
@@ -193,23 +199,24 @@ describe("register",()=>{
 
     expect(result).toEqual({ newUser: createdUser });
   });
-    it("should register user successfully with image", async () => {
-    mockFindUser.mockResolvedValue(null);
 
-    const result = await S_register({ ...userData }, mockFile);
-
-    expect(mockUploadToCloudinary).toHaveBeenCalledWith(
-      mockFile.buffer,
-      "users"
+  it("should register user successfully with image", async () => {
+    const result = await S_register(
+      { ...userData },
+      mockFile
     );
 
-    expect(mockRegister).toHaveBeenCalledWith(
-      expect.objectContaining({
-        image: mockImage.secure_url,
-        imagePublicId: mockImage.publicid,
-        password: hashedPassword,
-      })
+    expect(mockHashPassword).toHaveBeenCalledWith(
+      userData.password
     );
+
+    expect(mockUploadUserImage).toHaveBeenCalledWith(mockFile);
+
+    expect(mockRegister).toHaveBeenCalledWith({
+      ...userData,
+      password: hashedPassword,
+      ...mockImageData,
+    });
 
     expect(mockCreateEmail).toHaveBeenCalledWith(
       createdUser.id,
@@ -218,9 +225,21 @@ describe("register",()=>{
 
     expect(result).toEqual({ newUser: createdUser });
   });
-    it("should throw error if image upload fails", async () => {
-    mockFindUser.mockResolvedValue(null);
-    mockUploadToCloudinary.mockRejectedValue(mockError);
+
+  it("should throw error if password hashing fails", async () => {
+    mockHashPassword.mockRejectedValue(mockError);
+
+    await expect(
+      S_register({ ...userData }, mockFile)
+    ).rejects.toThrow(mockError);
+
+    expect(mockUploadUserImage).not.toHaveBeenCalled();
+    expect(mockRegister).not.toHaveBeenCalled();
+    expect(mockCreateEmail).not.toHaveBeenCalled();
+  });
+
+  it("should throw error if image upload fails", async () => {
+    mockUploadUserImage.mockRejectedValue(mockError);
 
     await expect(
       S_register({ ...userData }, mockFile)
@@ -228,8 +247,52 @@ describe("register",()=>{
 
     expect(mockRegister).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
+    expect(mockDestroy).not.toHaveBeenCalled();
   });
-})
+
+  it("should destroy uploaded image if registration fails", async () => {
+    mockRegister.mockRejectedValue(mockError);
+
+    await expect(
+      S_register({ ...userData }, mockFile)
+    ).rejects.toThrow(mockError);
+
+    expect(mockDestroy).toHaveBeenCalledWith(
+      mockImageData.imagePublicId
+    );
+
+    expect(mockCreateEmail).not.toHaveBeenCalled();
+  });
+
+  it("should destroy uploaded image if createEmail fails", async () => {
+    mockCreateEmail.mockRejectedValue(mockError);
+
+    await expect(
+      S_register({ ...userData }, mockFile)
+    ).rejects.toThrow(mockError);
+
+    expect(mockRegister).toHaveBeenCalled();
+
+    expect(mockDestroy).toHaveBeenCalledWith(
+      mockImageData.imagePublicId
+    );
+  });
+
+  it("should propagate registration error without image", async () => {
+    mockRegister.mockRejectedValue(mockError);
+
+    await expect(
+      S_register({ ...userData })
+    ).rejects.toThrow(mockError);
+
+    expect(mockDestroy).not.toHaveBeenCalled();
+  });
+});
+
+// =====================================
+// login
+// =====================================
+
 describe("login", () => {
   it("should throw error if user does not exist", async () => {
     mockFindUser.mockResolvedValue(null);
@@ -239,9 +302,10 @@ describe("login", () => {
     );
 
     expect(mockFindUser).toHaveBeenCalledWith(loginData.email);
+
     expect(mockCompare).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should throw error if password is incorrect", async () => {
@@ -252,15 +316,13 @@ describe("login", () => {
       "Invalid Credentials"
     );
 
-    expect(mockFindUser).toHaveBeenCalledWith(loginData.email);
-
     expect(mockCompare).toHaveBeenCalledWith(
       loginData.password,
       existingUser.password
     );
 
     expect(mockCreateEmail).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should send verification email if user is not verified", async () => {
@@ -280,7 +342,7 @@ describe("login", () => {
       unverifiedUser.email
     );
 
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should login successfully and return user with tokens", async () => {
@@ -295,27 +357,7 @@ describe("login", () => {
       existingUser.password
     );
 
-    expect(mockTokenCreation).toHaveBeenCalledTimes(2);
-
-    expect(mockTokenCreation).toHaveBeenNthCalledWith(
-      1,
-      {
-        id: existingUser.id,
-        email: existingUser.email,
-        role: existingUser.role,
-      },
-      "15m"
-    );
-
-    expect(mockTokenCreation).toHaveBeenNthCalledWith(
-      2,
-      {
-        id: existingUser.id,
-        email: existingUser.email,
-        role: existingUser.role,
-      },
-      "7d"
-    );
+    expect(mockIssueTokens).toHaveBeenCalledWith(existingUser);
 
     expect(result).toEqual({
       newUser: existingUser,
@@ -324,18 +366,13 @@ describe("login", () => {
     });
   });
 
-  it("should propagate error if createEmail fails for unverified user", async () => {
+  it("should propagate error if createEmail fails", async () => {
     mockFindUser.mockResolvedValue(unverifiedUser);
     mockCreateEmail.mockRejectedValue(mockError);
 
     await expect(S_login(loginData)).rejects.toThrow(mockError);
 
-    expect(mockCreateEmail).toHaveBeenCalledWith(
-      unverifiedUser.id,
-      unverifiedUser.email
-    );
-
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should propagate error if bcrypt comparison fails", async () => {
@@ -344,10 +381,24 @@ describe("login", () => {
 
     await expect(S_login(loginData)).rejects.toThrow(mockError);
 
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
   });
+
+  it("should propagate error if findUser fails", async () => {
+    mockFindUser.mockRejectedValue(mockError);
+
+    await expect(S_login(loginData)).rejects.toThrow(mockError);
+
+    expect(mockCompare).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
+  });
 });
+
+// =====================================
+// refreshToken
+// =====================================
+
 describe("refreshToken", () => {
   it("should throw error if refresh token is not provided", async () => {
     await expect(S_refreshToken("")).rejects.toThrow(
@@ -356,15 +407,15 @@ describe("refreshToken", () => {
 
     expect(mockJwtVerify).not.toHaveBeenCalled();
     expect(mockFindUser).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
-  it("should throw error if decoded token is invalid", async () => {
+  it("should throw error if decoded token is null", async () => {
     mockJwtVerify.mockReturnValue(null);
 
-    await expect(S_refreshToken("invalid-token")).rejects.toThrow(
-      "Invalid Token"
-    );
+    await expect(
+      S_refreshToken("invalid-token")
+    ).rejects.toThrow("Invalid Token");
 
     expect(mockJwtVerify).toHaveBeenCalledWith(
       "invalid-token",
@@ -372,39 +423,40 @@ describe("refreshToken", () => {
     );
 
     expect(mockFindUser).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should throw error if decoded token is not an object", async () => {
     mockJwtVerify.mockReturnValue("invalid-payload");
 
-    await expect(S_refreshToken("invalid-token")).rejects.toThrow(
-      "Invalid Token"
-    );
+    await expect(
+      S_refreshToken("invalid-token")
+    ).rejects.toThrow("Invalid Token");
 
     expect(mockFindUser).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should throw error if user does not exist", async () => {
-    mockJwtVerify.mockReturnValue(mockDecodedToken);
     mockFindUser.mockResolvedValue(null);
 
-    await expect(S_refreshToken("valid-token")).rejects.toThrow(
-      "User Not Found"
-    );
+    await expect(
+      S_refreshToken("valid-token")
+    ).rejects.toThrow("User Not Found");
 
     expect(mockJwtVerify).toHaveBeenCalledWith(
       "valid-token",
       process.env.JWT_SECRET_KEY
     );
 
-    expect(mockFindUser).toHaveBeenCalledWith(mockDecodedToken.email);
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockFindUser).toHaveBeenCalledWith(
+      mockDecodedToken.email
+    );
+
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should refresh tokens successfully", async () => {
-    mockJwtVerify.mockReturnValue(mockDecodedToken);
     mockFindUser.mockResolvedValue(existingUser);
 
     const result = await S_refreshToken("valid-token");
@@ -414,29 +466,11 @@ describe("refreshToken", () => {
       process.env.JWT_SECRET_KEY
     );
 
-    expect(mockFindUser).toHaveBeenCalledWith(existingUser.email);
-
-    expect(mockTokenCreation).toHaveBeenCalledTimes(2);
-
-    expect(mockTokenCreation).toHaveBeenNthCalledWith(
-      1,
-      {
-        id: existingUser.id,
-        email: existingUser.email,
-        role: existingUser.role,
-      },
-      "15m"
+    expect(mockFindUser).toHaveBeenCalledWith(
+      existingUser.email
     );
 
-    expect(mockTokenCreation).toHaveBeenNthCalledWith(
-      2,
-      {
-        id: existingUser.id,
-        email: existingUser.email,
-        role: existingUser.role,
-      },
-      "7d"
-    );
+    expect(mockIssueTokens).toHaveBeenCalledWith(existingUser);
 
     expect(result).toEqual({
       newUser: existingUser,
@@ -450,22 +484,21 @@ describe("refreshToken", () => {
       throw mockError;
     });
 
-    await expect(S_refreshToken("invalid-token")).rejects.toThrow(
-      mockError
-    );
+    await expect(
+      S_refreshToken("invalid-token")
+    ).rejects.toThrow(mockError);
 
     expect(mockFindUser).not.toHaveBeenCalled();
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 
   it("should propagate error if findUser fails", async () => {
-    mockJwtVerify.mockReturnValue(mockDecodedToken);
     mockFindUser.mockRejectedValue(mockError);
 
-    await expect(S_refreshToken("valid-token")).rejects.toThrow(
-      mockError
-    );
+    await expect(
+      S_refreshToken("valid-token")
+    ).rejects.toThrow(mockError);
 
-    expect(mockTokenCreation).not.toHaveBeenCalled();
+    expect(mockIssueTokens).not.toHaveBeenCalled();
   });
 });

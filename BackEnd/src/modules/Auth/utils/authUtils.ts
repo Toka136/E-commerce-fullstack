@@ -6,7 +6,7 @@ export const hashPassword = (password: string) => bcrypt.hash(password, 10)
 
 export const uploadUserImage = async (file: Express.Multer.File) => {
   const img = await uploadToCloudinary(file.buffer, "users")
-  return { image: img.secure_url, imagePublicId: img.publicid }
+  return { image: img.secure_url, imagePublicId: img.public_id }
 }
 export const issueTokens = (u: { id: string; email: string; role: string }) => {
   const payload = { id: u.id, email: u.email, role: u.role }

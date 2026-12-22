@@ -9,7 +9,8 @@ import { uploadToCloudinary } from "../../utils/uploadToCloudinary"
 import cloudinary from "../../config/cloudinaryconfig"
 
 import { createEmail } from "../../utils/createEmail"
-import { hashPassword, issueTokens, uploadUserImage } from "./utils/authUtils"
+import { hashPassword, issueTokens } from "./utils/authUtils"
+import { deleteImage, uploadImage } from "../../utils/imageStorage"
 
 
 export const S_register = async (data: UserData, file?: Express.Multer.File) => {
@@ -18,14 +19,14 @@ export const S_register = async (data: UserData, file?: Express.Multer.File) => 
   }
 
   const password = await hashPassword(data.password)
-  const imageData = file ? await uploadUserImage(file) : undefined
+   const image = file ? await uploadImage(file, "users") : undefined
 
   try {
-    const newUser = await R_register({ ...data, password, ...imageData })
+    const newUser = await R_register({ ...data, password,  ...(image && { image: image.url, imagePublicId: image.publicId }), })
     await createEmail(newUser.id, newUser.email)
     return { newUser }
   } catch (err) {
-    if (imageData) await cloudinary.uploader.destroy(imageData.imagePublicId)
+    await deleteImage(image?.publicId)
     throw err
   }
 }

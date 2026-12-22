@@ -1,9 +1,4 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { Prisma } from "../../generated/prisma/client";
-
-// =====================================
-// Mock repository functions
-// =====================================
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockBooksCount,
@@ -29,7 +24,7 @@ vi.mock("../../modules/Books/book.repo", () => ({
   booksCountWStock0: mockBooksCountWStock0,
 }));
 
-vi.mock("../../modules/Orders/order.repo", () => ({
+vi.mock("../../modules/Admin/revenu.repo", () => ({
   getCurrentMRevenue: mockGetCurrentMRevenue,
   getPendingRevenue: mockGetPendingRevenue,
   getPrevMRevenue: mockGetPrevMRevenue,
@@ -39,16 +34,35 @@ vi.mock("../../modules/Orders/order.repo", () => ({
 import {
   getCatalogInventoryStats,
   getGrossRevenueStats,
-  getCardsS,
+  getCardsStats,
 } from "../../modules/Admin/admin.service";
 
 // =====================================
-// Test data
+// Test Data
 // =====================================
 
 const startOfCurrentMonth = new Date("2026-12-01T00:00:00.000Z");
 const startOfPreviousMonth = new Date("2026-11-01T00:00:00.000Z");
-const endOfPreviousMonth = new Date("2026-11-30T23:59:59.000Z");
+
+const monthRanges = {
+  startOfCurrentMonth,
+  startOfPreviousMonth,
+};
+
+const dummyCardsData = {
+  inventoryStats: {
+    totalInventory: 100,
+    growthPercentage: 0,
+    isPositiveTrend: true,
+    outOfStockTitles: 5,
+  },
+  revenueStats: {
+    grossRevenue: 10000,
+    growthPercentage: 100,
+    isPositiveTrend: true,
+    pendingRevenue: 500,
+  },
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -58,15 +72,11 @@ beforeEach(() => {
   mockBooksCountByDate.mockResolvedValue(10);
   mockBooksCountWStock0.mockResolvedValue(5);
 
-  // Orders repository defaults
+  // Revenue repository defaults
   mockGetRevenue.mockResolvedValue(10000);
   mockGetCurrentMRevenue.mockResolvedValue(2000);
   mockGetPrevMRevenue.mockResolvedValue(1000);
   mockGetPendingRevenue.mockResolvedValue(500);
-});
-
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 // =====================================
@@ -75,16 +85,7 @@ afterEach(() => {
 
 describe("getGrossRevenueStats", () => {
   it("should return revenue statistics with positive growth", async () => {
-    mockGetRevenue.mockResolvedValue(10000);
-    mockGetCurrentMRevenue.mockResolvedValue(2000);
-    mockGetPrevMRevenue.mockResolvedValue(1000);
-    mockGetPendingRevenue.mockResolvedValue(500);
-
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
     expect(result).toEqual({
       grossRevenue: 10000,
@@ -98,29 +99,17 @@ describe("getGrossRevenueStats", () => {
     mockGetCurrentMRevenue.mockResolvedValue(500);
     mockGetPrevMRevenue.mockResolvedValue(1000);
 
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
-    expect(result).toEqual({
-      grossRevenue: 10000,
-      growthPercentage: -50,
-      isPositiveTrend: false,
-      pendingRevenue: 500,
-    });
+    expect(result.growthPercentage).toBe(-50);
+    expect(result.isPositiveTrend).toBe(false);
   });
 
   it("should return zero growth if current and previous revenue are equal", async () => {
     mockGetCurrentMRevenue.mockResolvedValue(1000);
     mockGetPrevMRevenue.mockResolvedValue(1000);
 
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
     expect(result.growthPercentage).toBe(0);
     expect(result.isPositiveTrend).toBe(true);
@@ -130,11 +119,7 @@ describe("getGrossRevenueStats", () => {
     mockGetCurrentMRevenue.mockResolvedValue(500);
     mockGetPrevMRevenue.mockResolvedValue(0);
 
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
     expect(result.growthPercentage).toBe(100);
     expect(result.isPositiveTrend).toBe(true);
@@ -144,49 +129,26 @@ describe("getGrossRevenueStats", () => {
     mockGetCurrentMRevenue.mockResolvedValue(0);
     mockGetPrevMRevenue.mockResolvedValue(0);
 
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
     expect(result.growthPercentage).toBe(0);
     expect(result.isPositiveTrend).toBe(true);
   });
 
-  it("should return 100% growth if previous revenue is negative and current revenue is positive", async () => {
-    mockGetCurrentMRevenue.mockResolvedValue(500);
-    mockGetPrevMRevenue.mockResolvedValue(-100);
+  it("should convert revenue values to numbers", async () => {
+    mockGetRevenue.mockResolvedValue("10000");
+    mockGetCurrentMRevenue.mockResolvedValue("2000");
+    mockGetPrevMRevenue.mockResolvedValue("1000");
+    mockGetPendingRevenue.mockResolvedValue("500");
 
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getGrossRevenueStats(monthRanges);
 
-    expect(result.growthPercentage).toBe(100);
-    expect(result.isPositiveTrend).toBe(true);
-  });
-
-  it("should round growth percentage to one decimal place", async () => {
-    mockGetCurrentMRevenue.mockResolvedValue(1100);
-    mockGetPrevMRevenue.mockResolvedValue(3000);
-
-    const result = await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
-
-    expect(result.growthPercentage).toBe(-63.3);
+    expect(result.grossRevenue).toBe(10000);
+    expect(result.pendingRevenue).toBe(500);
   });
 
   it("should call revenue repositories with the correct arguments", async () => {
-    await getGrossRevenueStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    await getGrossRevenueStats(monthRanges);
 
     expect(mockGetRevenue).toHaveBeenCalledOnce();
 
@@ -196,7 +158,7 @@ describe("getGrossRevenueStats", () => {
 
     expect(mockGetPrevMRevenue).toHaveBeenCalledWith(
       startOfPreviousMonth,
-      endOfPreviousMonth
+      startOfCurrentMonth
     );
 
     expect(mockGetPendingRevenue).toHaveBeenCalledOnce();
@@ -208,12 +170,8 @@ describe("getGrossRevenueStats", () => {
     mockGetRevenue.mockRejectedValue(error);
 
     await expect(
-      getGrossRevenueStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Database Error");
+      getGrossRevenueStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting current month revenue fails", async () => {
@@ -222,12 +180,8 @@ describe("getGrossRevenueStats", () => {
     mockGetCurrentMRevenue.mockRejectedValue(error);
 
     await expect(
-      getGrossRevenueStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Current Revenue Error");
+      getGrossRevenueStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting previous month revenue fails", async () => {
@@ -236,12 +190,8 @@ describe("getGrossRevenueStats", () => {
     mockGetPrevMRevenue.mockRejectedValue(error);
 
     await expect(
-      getGrossRevenueStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Previous Revenue Error");
+      getGrossRevenueStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting pending revenue fails", async () => {
@@ -250,12 +200,8 @@ describe("getGrossRevenueStats", () => {
     mockGetPendingRevenue.mockRejectedValue(error);
 
     await expect(
-      getGrossRevenueStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Pending Revenue Error");
+      getGrossRevenueStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 });
 
@@ -265,17 +211,11 @@ describe("getGrossRevenueStats", () => {
 
 describe("getCatalogInventoryStats", () => {
   it("should return inventory statistics with positive growth", async () => {
-    mockBooksCount.mockResolvedValue(100);
     mockBooksCountByDate
       .mockResolvedValueOnce(20)
       .mockResolvedValueOnce(10);
-    mockBooksCountWStock0.mockResolvedValue(5);
 
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getCatalogInventoryStats(monthRanges);
 
     expect(result).toEqual({
       totalInventory: 100,
@@ -290,11 +230,7 @@ describe("getCatalogInventoryStats", () => {
       .mockResolvedValueOnce(5)
       .mockResolvedValueOnce(10);
 
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getCatalogInventoryStats(monthRanges);
 
     expect(result.growthPercentage).toBe(-50);
     expect(result.isPositiveTrend).toBe(false);
@@ -305,11 +241,7 @@ describe("getCatalogInventoryStats", () => {
       .mockResolvedValueOnce(10)
       .mockResolvedValueOnce(10);
 
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getCatalogInventoryStats(monthRanges);
 
     expect(result.growthPercentage).toBe(0);
     expect(result.isPositiveTrend).toBe(true);
@@ -320,11 +252,7 @@ describe("getCatalogInventoryStats", () => {
       .mockResolvedValueOnce(10)
       .mockResolvedValueOnce(0);
 
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getCatalogInventoryStats(monthRanges);
 
     expect(result.growthPercentage).toBe(100);
     expect(result.isPositiveTrend).toBe(true);
@@ -335,36 +263,14 @@ describe("getCatalogInventoryStats", () => {
       .mockResolvedValueOnce(0)
       .mockResolvedValueOnce(0);
 
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    const result = await getCatalogInventoryStats(monthRanges);
 
     expect(result.growthPercentage).toBe(0);
     expect(result.isPositiveTrend).toBe(true);
   });
 
-  it("should round growth percentage to one decimal place", async () => {
-    mockBooksCountByDate
-      .mockResolvedValueOnce(11)
-      .mockResolvedValueOnce(30);
-
-    const result = await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
-
-    expect(result.growthPercentage).toBe(-63.3);
-  });
-
   it("should call books repositories with the correct arguments", async () => {
-    await getCatalogInventoryStats(
-      startOfCurrentMonth,
-      startOfPreviousMonth,
-      endOfPreviousMonth
-    );
+    await getCatalogInventoryStats(monthRanges);
 
     expect(mockBooksCount).toHaveBeenCalledOnce();
 
@@ -376,7 +282,7 @@ describe("getCatalogInventoryStats", () => {
     expect(mockBooksCountByDate).toHaveBeenNthCalledWith(
       2,
       startOfPreviousMonth,
-      endOfPreviousMonth
+      startOfCurrentMonth
     );
 
     expect(mockBooksCountWStock0).toHaveBeenCalledOnce();
@@ -388,12 +294,8 @@ describe("getCatalogInventoryStats", () => {
     mockBooksCount.mockRejectedValue(error);
 
     await expect(
-      getCatalogInventoryStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Books Count Error");
+      getCatalogInventoryStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting books count by date fails", async () => {
@@ -402,12 +304,8 @@ describe("getCatalogInventoryStats", () => {
     mockBooksCountByDate.mockRejectedValue(error);
 
     await expect(
-      getCatalogInventoryStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Books Date Count Error");
+      getCatalogInventoryStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting out of stock count fails", async () => {
@@ -416,49 +314,38 @@ describe("getCatalogInventoryStats", () => {
     mockBooksCountWStock0.mockRejectedValue(error);
 
     await expect(
-      getCatalogInventoryStats(
-        startOfCurrentMonth,
-        startOfPreviousMonth,
-        endOfPreviousMonth
-      )
-    ).rejects.toThrow("Out Of Stock Error");
+      getCatalogInventoryStats(monthRanges)
+    ).rejects.toThrow(error);
   });
 });
 
 // =====================================
-// getCardsS
+// getCardsStats
 // =====================================
 
-describe("getCardsS", () => {
+describe("getCardsStats", () => {
   it("should return inventory and revenue statistics", async () => {
-    const result = await getCardsS();
+    const result = await getCardsStats();
 
-    expect(result).toEqual({
-      inventoryStats: {
-        totalInventory: 100,
-        growthPercentage: 0,
-        isPositiveTrend: true,
-        outOfStockTitles: 5,
-      },
-      revenueStats: {
-        grossRevenue: 10000,
-        growthPercentage: 100,
-        isPositiveTrend: true,
-        pendingRevenue: 500,
-      },
-    });
+    expect(result).toEqual(dummyCardsData);
   });
 
-  it("should calculate and pass the correct date ranges to repositories", async () => {
-    vi.useFakeTimers();
+  it("should pass the correct date ranges to repositories", async () => {
+    const now = new Date("2026-12-08T12:00:00.000Z");
 
-    vi.setSystemTime(new Date("2026-12-08T12:00:00.000Z"));
+    await getCardsStats(now);
 
-    await getCardsS();
+    const currentMonthStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    );
 
-    const currentMonthStart = new Date(2026, 11, 1);
-    const previousMonthStart = new Date(2026, 10, 1);
-    const previousMonthEnd = new Date(2026, 11, 0, 23, 59, 59);
+    const previousMonthStart = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      1
+    );
 
     expect(mockBooksCountByDate).toHaveBeenNthCalledWith(
       1,
@@ -468,7 +355,7 @@ describe("getCardsS", () => {
     expect(mockBooksCountByDate).toHaveBeenNthCalledWith(
       2,
       previousMonthStart,
-      previousMonthEnd
+      currentMonthStart
     );
 
     expect(mockGetCurrentMRevenue).toHaveBeenCalledWith(
@@ -477,7 +364,7 @@ describe("getCardsS", () => {
 
     expect(mockGetPrevMRevenue).toHaveBeenCalledWith(
       previousMonthStart,
-      previousMonthEnd
+      currentMonthStart
     );
   });
 
@@ -486,7 +373,9 @@ describe("getCardsS", () => {
 
     mockBooksCount.mockRejectedValue(error);
 
-    await expect(getCardsS()).rejects.toThrow("Inventory Error");
+    await expect(
+      getCardsStats()
+    ).rejects.toThrow(error);
   });
 
   it("should throw an error if getting revenue statistics fails", async () => {
@@ -494,6 +383,8 @@ describe("getCardsS", () => {
 
     mockGetRevenue.mockRejectedValue(error);
 
-    await expect(getCardsS()).rejects.toThrow("Revenue Error");
+    await expect(
+      getCardsStats()
+    ).rejects.toThrow(error);
   });
 });

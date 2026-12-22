@@ -5,8 +5,9 @@ export const findBookByName=async(title:string)=>{
     return await prisma.book.findUnique({where:{title}})
 }
 export const insertBook = async (book: insertBookI) => {
+   let p= new Prisma.Decimal(book.price)
   return await prisma.book.create({
-    data: {...book,rate:{
+    data: {...book,price:p,rate:{
       create:{}
     }},
   });
@@ -22,7 +23,8 @@ export const findOnlyBookById=async(id:string,tx:Prisma.TransactionClient=prisma
   
 }
 export const updateBook=async(book:insertBookI,id:string)=>{
-  return await prisma.book.update({where:{id},data:book})
+  let p=new Prisma.Decimal(book.price)
+  return await prisma.book.update({where:{id},data:{...book,price:p}})
     
 }
 export const incrementStock=async(bookId:string,quantity:number,tx:Prisma.TransactionClient=prisma)=>{
@@ -35,7 +37,7 @@ export const incrementStock=async(bookId:string,quantity:number,tx:Prisma.Transa
 export const deleteBook=async(id:string)=>{
     return await prisma.book.delete({where:{id}})
 }
-export const findBooks=async(query:queryI,skip:number,filter:any,sort?:any)=>{
+export const findBooks=async( skip: number,take: number,filter: Prisma.BookWhereInput,sort: Prisma.BookOrderByWithRelationInput[])=>{
   return await prisma.book.findMany({
   where: filter,
   include: {
@@ -45,9 +47,9 @@ export const findBooks=async(query:queryI,skip:number,filter:any,sort?:any)=>{
       }
     },
   },
-  orderBy: sort,
-  skip,
-  take: query.pageSize!,
+ skip,
+    take,
+    orderBy: sort,
 });
    
 }

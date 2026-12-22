@@ -12,25 +12,25 @@ export const addAddressC = async (req: Request, res: Response) => {
 export const getAddressesC = async (req: Request, res: Response) => {
   sendSuccess(res, "Addresses Found Successfully", await getAddressesS(getUserId(req)))
 }
-export const getAddressC=async(req:Request,res:Response,next:NextFunction)=>{
+export const getAddressC=async(req:Request,res:Response)=>{
 
         const address=await getAddressS(getParam(req, "addressId"))
         sendSuccess(res, "Address Found Successfully", address)
     
 }
-export const updateAddressC=async(req:Request,res:Response,next:NextFunction)=>{
+export const updateAddressC=async(req:Request,res:Response)=>{
 
         const address=req.body
         
         const newAddress=await updateAddressS(getParam(req,"addressId"),address)
-         sendSuccess(res, "Address Updated Successfully", address)
+         sendSuccess(res, "Address Updated Successfully", newAddress)
        
 }
 export const deleteAddressC = async (req: Request, res: Response) => {
   const deleted = await deleteAddressS(getParam(req, "addressId"))
   sendSuccess(res, "Address Deleted Successfully", deleted)
 }
-export const setAddressDefaultC=async(req:Request,res:Response,next:NextFunction)=>{
+export const setAddressDefaultC=async(req:Request,res:Response)=>{
       
         const newAddress=await setAddressDefaultS(getUserId(req),getParam(req, "addressId"))
          sendSuccess(res, "Address Set as Default Successfully", newAddress)
