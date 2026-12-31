@@ -37,7 +37,7 @@ export const incrementStock=async(bookId:string,quantity:number,tx:Prisma.Transa
 export const deleteBook=async(id:string)=>{
     return await prisma.book.delete({where:{id}})
 }
-export const findBooks=async( skip: number,take: number,filter: Prisma.BookWhereInput,sort: Prisma.BookOrderByWithRelationInput[])=>{
+export const findBooks=async( skip: number=0,take: number=10,filter: Prisma.BookWhereInput,sort: Prisma.BookOrderByWithRelationInput[])=>{
   return await prisma.book.findMany({
   where: filter,
   include: {

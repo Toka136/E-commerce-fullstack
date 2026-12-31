@@ -1,5 +1,6 @@
-import { Prisma } from "../../generated/prisma/client";
+import { Order, Prisma } from "../../generated/prisma/client";
 import { paymentStatus } from "../../generated/prisma/enums";
+import { OrderWithRelations, PaymentProviderResult } from "../Orders/order.types";
 
 export interface paymentI {
   orderId: string;
@@ -15,3 +16,8 @@ export interface paymentI {
   status?: paymentStatus;
 }
 
+export interface PaymentProvider {
+  name:"FAWATERAK",
+   createCharge: (order: OrderWithRelations, method: number) => Promise<PaymentProviderResult>;
+
+}

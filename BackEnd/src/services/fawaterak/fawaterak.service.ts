@@ -64,10 +64,6 @@ export const createFawaterakTransaction = async (
 ): Promise<FawaterakTransactionResponse> => {
   try {
     const token = await getFawaterakAccessToken();
-    console.log(
-  "Redirect URLs:",
-  JSON.stringify(payload.redirectionUrls, null, 2)
-);
     const response = await axios.post(
       `${process.env.FAWATERAK_BASE_URL}createTransaction`,
       payload,
@@ -92,7 +88,7 @@ export const createFawaterakTransaction = async (
     throw error;
   }
 };
-export async function payWFawaterak(order: OrderWithRelations, paymentMethodNumber: number){
+export async function payWFawaterak(order: OrderWithRelations, paymentMethodNumber: number):Promise<PaymentProviderResult>{
      const allowedPaymentMethods = [2, 3, 4];
   console.log("paymentMethodNumber", paymentMethodNumber);
 if (!allowedPaymentMethods.includes(paymentMethodNumber)) {

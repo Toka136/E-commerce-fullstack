@@ -229,30 +229,25 @@ describe("Book Repo", () => {
   });
   });
   describe("findBooks", () => {
-  it("should find books with filters, sorting and pagination", async () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("should find books based on provided params", async () => {
     const mockBooks = [mockCreatedBook];
 
-    const query = {
-      pageSize: 10,
-      page: 1,
-    } as any;
+    const skip = 10;
+    const take = 5;
 
     const filter = {
       categoryId: "1",
     };
 
-    const sort = {
-      createdAt: "desc",
-    };
+    const sort = [{ createdAt: "desc" }] as any;
 
     mockBook.findMany.mockResolvedValue(mockBooks);
 
-    const result = await findBooks(
-      query,
-      0,
-      filter,
-      sort
-    );
+    const result = await findBooks(skip, take, filter, sort);
 
     expect(result).toEqual(mockBooks);
 
@@ -265,25 +260,28 @@ describe("Book Repo", () => {
           },
         },
       },
+      skip,
+      take,
       orderBy: sort,
-      skip: 0,
-      take: 10,
     });
   });
 
+
   it("should return an empty array if no books are found", async () => {
     mockBook.findMany.mockResolvedValue([]);
+    const skip = 10;
+    const take = 5;
 
-    const result = await findBooks(
-      { pageSize: 10 } as any,
-      0,
-      {},
-      undefined
-    );
+    const filter = {
+      categoryId: "1",
+    };
+
+    const sort = [{ createdAt: "desc" }] as any;
+    const result = await findBooks(skip, take, filter, sort);
 
     expect(result).toEqual([]);
   });
-  });
+});
   describe("getBooksCount", () => {
   it("should return the number of books matching the filter", async () => {
     mockBook.count.mockResolvedValue(5);

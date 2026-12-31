@@ -3,6 +3,8 @@ import appError from "../../utils/errorClass"
 import { responseStatus } from "../../utils/responseStatus"
 import { cancelOrderS, changeOrderStatusS, createOrderS, getOrderS, getOrdersS } from "./order.service"
 import { payOrderS } from "../Payment/payment.service"
+import { providers } from "../Payment/paymentProvider"
+import { fail } from "./helper/paymentValidation"
 
 export const createOrderC=async(req:Request,res:Response,next:NextFunction)=>{
     try{
@@ -29,6 +31,7 @@ export const createOrderC=async(req:Request,res:Response,next:NextFunction)=>{
     next(err)
    }
 }
+
 export const payOrderC=async(req:Request,res:Response,next:NextFunction)=>{
     try{
         const id=Array.isArray(req.params.id)?req.params.id[0]:req.params.id
@@ -36,8 +39,10 @@ export const payOrderC=async(req:Request,res:Response,next:NextFunction)=>{
         if(!id||!userId){
             throw new appError("id and userId is required",400,responseStatus.FAILED)
         }
+          const name = req.body.provider ?? "FAWATERAK";
+        const provider=providers[name] ?? fail("Unsupported payment provider", 400);
         
-        const result=await payOrderS(id,req.body.onlinePaymentMethod,userId)
+        const result=await payOrderS(provider)(id,req.body.onlinePaymentMethod,userId)
         res.status(200).json({
             status:"success",
             message:"initiate Order payment Successfully",
