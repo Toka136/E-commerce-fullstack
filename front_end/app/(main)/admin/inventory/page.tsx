@@ -47,9 +47,7 @@ export default async function InventoryPage({ searchParams }: StorePageProps) {
             <h1 className="font-serif text-3xl text-[#0F172A] md:text-4xl">
               Book Catalog
             </h1>
-            <p className="text-sm text-[#64748B]">
-              Showing 1,284 books in your global inventory
-            </p>
+            
           </div>
           <AddBookParent categories={categoriesResponse.categories} />
         </section>
