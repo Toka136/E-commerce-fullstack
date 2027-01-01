@@ -27,7 +27,7 @@ const corsOptions: cors.CorsOptions = {
     const allowed =
       !origin ||
       origin === "https://e-commerce-fullstack-8tow.vercel.app" || 
-      origin === "https://e-commerce-fullstack-lzrs.vercel.app/" || 
+      origin === "https://e-commerce-fullstack-lzrs.vercel.app" || 
     
       origin === "http://localhost:3000" ||
       origin === "http://localhost:3000/" ||
