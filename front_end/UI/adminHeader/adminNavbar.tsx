@@ -40,19 +40,7 @@ export default function AdminNavbar({
 
         {/* Right: notifications + profile */}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={onNotificationClick}
-            aria-label={`Notifications, ${notificationsCount} unread`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#0B66D0] transition-colors hover:bg-[#EFF6FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B66D0]"
-          >
-            <Bell size={20} strokeWidth={2} />
-            {notificationsCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#0B66D0] px-1 text-[10px] font-bold leading-none text-white">
-                {notificationsCount > 9 ? "9+" : notificationsCount}
-              </span>
-            )}
-          </button>
+       
 
           {/* Divider */}
           <span className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" />
