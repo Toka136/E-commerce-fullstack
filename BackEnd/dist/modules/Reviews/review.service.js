@@ -12,13 +12,38 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteReviewS = exports.editReviewS = exports.addReviewS = void 0;
+exports.deleteReviewS = exports.editReviewS = exports.addReviewS = exports.getReviewsS = void 0;
 const redis_1 = __importDefault(require("../../config/redis"));
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const invalidateCache_1 = __importDefault(require("../../utils/invalidateCache"));
 const responseStatus_1 = require("../../utils/responseStatus");
 const book_repo_1 = require("../Books/book.repo");
 const review_repo_1 = require("./review.repo");
+const getReviewsS = (query) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b;
+    const pageSize = (_a = query.pageSize) !== null && _a !== void 0 ? _a : 10;
+    const currentPage = (_b = query.currentPage) !== null && _b !== void 0 ? _b : 1;
+    const skip = (Math.max(currentPage, 1) - 1) * pageSize;
+    const where = {};
+    if (query.bookId)
+        where.bookId = query.bookId;
+    if (query.userId)
+        where.userId = query.userId;
+    if (query.rating !== undefined)
+        where.rating = query.rating;
+    const [reviews, totalCount] = yield Promise.all([
+        (0, review_repo_1.getReviews)(where, skip, pageSize),
+        (0, review_repo_1.getReviewsCount)(where),
+    ]);
+    return {
+        reviews,
+        currentPage,
+        pageSize,
+        totalPage: Math.ceil(totalCount / pageSize),
+        totalCount,
+    };
+});
+exports.getReviewsS = getReviewsS;
 const addReviewS = (userId, review) => __awaiter(void 0, void 0, void 0, function* () {
     const existingReview = yield (0, review_repo_1.getReview)(userId, review.bookId);
     if (existingReview) {

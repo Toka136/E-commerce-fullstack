@@ -5,8 +5,8 @@ const {
   mockRegister,
   mockHashPassword,
   mockCompare,
-  mockUploadUserImage,
-  mockDestroy,
+  mockUploadImage,
+  mockDeleteImage,
   mockCreateEmail,
   mockIssueTokens,
   mockJwtVerify,
@@ -15,42 +15,44 @@ const {
   mockRegister: vi.fn(),
   mockHashPassword: vi.fn(),
   mockCompare: vi.fn(),
-  mockUploadUserImage: vi.fn(),
-  mockDestroy: vi.fn(),
+  mockUploadImage: vi.fn(),
+  mockDeleteImage: vi.fn(),
   mockCreateEmail: vi.fn(),
   mockIssueTokens: vi.fn(),
   mockJwtVerify: vi.fn(),
 }));
 
+// Repositories
 vi.mock("../../modules/Auth/Auth.repo", () => ({
   findUser: mockFindUser,
   R_register: mockRegister,
 }));
 
+// Auth Utils
 vi.mock("../../modules/Auth/utils/authUtils", () => ({
   hashPassword: mockHashPassword,
-  uploadUserImage: mockUploadUserImage,
   issueTokens: mockIssueTokens,
 }));
 
+// Image Storage
+vi.mock("../../utils/imageStorage", () => ({
+  uploadImage: mockUploadImage,
+  deleteImage: mockDeleteImage,
+}));
+
+// Bcrypt
 vi.mock("bcrypt", () => ({
   default: {
     compare: mockCompare,
   },
 }));
 
-vi.mock("../../config/cloudinaryconfig", () => ({
-  default: {
-    uploader: {
-      destroy: mockDestroy,
-    },
-  },
-}));
-
+// Email
 vi.mock("../../utils/createEmail", () => ({
   createEmail: mockCreateEmail,
 }));
 
+// JWT
 vi.mock("jsonwebtoken", () => ({
   default: {
     verify: mockJwtVerify,
@@ -66,7 +68,9 @@ import {
 import appError from "../../utils/errorClass";
 import { responseStatus } from "../../utils/responseStatus";
 
+// =====================================
 // Test Data
+// =====================================
 
 const userData = {
   userName: "Toka",
@@ -110,6 +114,11 @@ const mockImageData = {
   imagePublicId: "users/image-123",
 };
 
+const mockUploadedImage = {
+  url: mockImageData.image,
+  publicId: mockImageData.imagePublicId,
+};
+
 const mockFile = {
   buffer: Buffer.from("fake image"),
   originalname: "profile.jpg",
@@ -133,27 +142,30 @@ const mockDecodedToken = {
 
 const mockError = new Error("Something went wrong");
 
+// =====================================
+// Setup
+// =====================================
+
 beforeEach(() => {
   vi.clearAllMocks();
 
   mockFindUser.mockResolvedValue(null);
+
   mockHashPassword.mockResolvedValue(hashedPassword);
   mockCompare.mockResolvedValue(true);
 
-  mockUploadUserImage.mockResolvedValue(mockImageData);
+  mockUploadImage.mockResolvedValue(mockUploadedImage);
+  mockDeleteImage.mockResolvedValue(undefined);
 
   mockRegister.mockResolvedValue(createdUser);
   mockCreateEmail.mockResolvedValue(undefined);
 
-  mockDestroy.mockResolvedValue({ result: "ok" });
-
   mockIssueTokens.mockReturnValue(tokens);
-
   mockJwtVerify.mockReturnValue(mockDecodedToken);
 });
 
 // =====================================
-// register
+// Register
 // =====================================
 
 describe("register", () => {
@@ -171,7 +183,7 @@ describe("register", () => {
     expect(mockFindUser).toHaveBeenCalledWith(userData.email);
 
     expect(mockHashPassword).not.toHaveBeenCalled();
-    expect(mockUploadUserImage).not.toHaveBeenCalled();
+    expect(mockUploadImage).not.toHaveBeenCalled();
     expect(mockRegister).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
   });
@@ -185,7 +197,7 @@ describe("register", () => {
       userData.password
     );
 
-    expect(mockUploadUserImage).not.toHaveBeenCalled();
+    expect(mockUploadImage).not.toHaveBeenCalled();
 
     expect(mockRegister).toHaveBeenCalledWith({
       ...userData,
@@ -210,12 +222,16 @@ describe("register", () => {
       userData.password
     );
 
-    expect(mockUploadUserImage).toHaveBeenCalledWith(mockFile);
+    expect(mockUploadImage).toHaveBeenCalledWith(
+      mockFile,
+      "users"
+    );
 
     expect(mockRegister).toHaveBeenCalledWith({
       ...userData,
       password: hashedPassword,
-      ...mockImageData,
+      image: mockImageData.image,
+      imagePublicId: mockImageData.imagePublicId,
     });
 
     expect(mockCreateEmail).toHaveBeenCalledWith(
@@ -233,13 +249,13 @@ describe("register", () => {
       S_register({ ...userData }, mockFile)
     ).rejects.toThrow(mockError);
 
-    expect(mockUploadUserImage).not.toHaveBeenCalled();
+    expect(mockUploadImage).not.toHaveBeenCalled();
     expect(mockRegister).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
   });
 
   it("should throw error if image upload fails", async () => {
-    mockUploadUserImage.mockRejectedValue(mockError);
+    mockUploadImage.mockRejectedValue(mockError);
 
     await expect(
       S_register({ ...userData }, mockFile)
@@ -247,24 +263,24 @@ describe("register", () => {
 
     expect(mockRegister).not.toHaveBeenCalled();
     expect(mockCreateEmail).not.toHaveBeenCalled();
-    expect(mockDestroy).not.toHaveBeenCalled();
+    expect(mockDeleteImage).not.toHaveBeenCalled();
   });
 
-  it("should destroy uploaded image if registration fails", async () => {
+  it("should delete uploaded image if registration fails", async () => {
     mockRegister.mockRejectedValue(mockError);
 
     await expect(
       S_register({ ...userData }, mockFile)
     ).rejects.toThrow(mockError);
 
-    expect(mockDestroy).toHaveBeenCalledWith(
+    expect(mockDeleteImage).toHaveBeenCalledWith(
       mockImageData.imagePublicId
     );
 
     expect(mockCreateEmail).not.toHaveBeenCalled();
   });
 
-  it("should destroy uploaded image if createEmail fails", async () => {
+  it("should delete uploaded image if createEmail fails", async () => {
     mockCreateEmail.mockRejectedValue(mockError);
 
     await expect(
@@ -273,7 +289,7 @@ describe("register", () => {
 
     expect(mockRegister).toHaveBeenCalled();
 
-    expect(mockDestroy).toHaveBeenCalledWith(
+    expect(mockDeleteImage).toHaveBeenCalledWith(
       mockImageData.imagePublicId
     );
   });
@@ -285,12 +301,12 @@ describe("register", () => {
       S_register({ ...userData })
     ).rejects.toThrow(mockError);
 
-    expect(mockDestroy).not.toHaveBeenCalled();
+    expect(mockDeleteImage).toHaveBeenCalledWith(undefined);
   });
 });
 
 // =====================================
-// login
+// Login
 // =====================================
 
 describe("login", () => {
@@ -396,7 +412,7 @@ describe("login", () => {
 });
 
 // =====================================
-// refreshToken
+// Refresh Token
 // =====================================
 
 describe("refreshToken", () => {

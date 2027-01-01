@@ -12,10 +12,31 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteReviewC = exports.editReviewC = exports.addReviewC = void 0;
+exports.deleteReviewC = exports.editReviewC = exports.addReviewC = exports.getReviewsC = void 0;
 const review_service_1 = require("./review.service");
+const review_validation_1 = require("./review.validation");
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
+const getReviewsC = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const parsed = review_validation_1.getReviewsQuerySchema.safeParse(req.query);
+        if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            const msg = issue ? `${issue.path.join(".")} ${issue.message}`.trim() : "Invalid query parameters";
+            throw new errorClass_1.default(msg, 400, responseStatus_1.responseStatus.ERROR);
+        }
+        const result = yield (0, review_service_1.getReviewsS)(parsed.data);
+        res.status(200).json({
+            status: "success",
+            message: "Reviews Found Successfully",
+            data: result
+        });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+exports.getReviewsC = getReviewsC;
 const addReviewC = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     try {

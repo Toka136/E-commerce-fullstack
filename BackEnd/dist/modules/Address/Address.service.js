@@ -8,13 +8,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteAddressS = exports.setAddressUnDefaultS = exports.setAddressDefaultS = exports.updateAddressS = exports.getAddressS = exports.getAddressesS = exports.addAddressS = void 0;
-const errorClass_1 = __importDefault(require("../../utils/errorClass"));
-const responseStatus_1 = require("../../utils/responseStatus");
 const Address_repo_1 = require("./Address.repo");
 const addAddressS = (address, userId) => __awaiter(void 0, void 0, void 0, function* () {
     const defaultAddress = yield (0, Address_repo_1.thereisDefault)(userId);
@@ -33,11 +28,8 @@ const getAddressesS = (userId) => __awaiter(void 0, void 0, void 0, function* ()
     return address;
 });
 exports.getAddressesS = getAddressesS;
-const getAddressS = (userId, addressId) => __awaiter(void 0, void 0, void 0, function* () {
+const getAddressS = (addressId) => __awaiter(void 0, void 0, void 0, function* () {
     const address = yield (0, Address_repo_1.getAddress)(addressId);
-    if (address && address.userId.toString() !== userId) {
-        throw new errorClass_1.default("You are not authorized", 403, responseStatus_1.responseStatus.FAILED);
-    }
     return address;
 });
 exports.getAddressS = getAddressS;
@@ -47,8 +39,7 @@ const updateAddressS = (addressId, address) => __awaiter(void 0, void 0, void 0,
 });
 exports.updateAddressS = updateAddressS;
 const setAddressDefaultS = (userId, addressId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield (0, Address_repo_1.removeDefaultAddress)(userId);
-    return yield (0, Address_repo_1.setAddressDefault)(addressId);
+    return yield (0, Address_repo_1.makeDefault)(userId, addressId);
 });
 exports.setAddressDefaultS = setAddressDefaultS;
 const setAddressUnDefaultS = (addressId) => __awaiter(void 0, void 0, void 0, function* () {

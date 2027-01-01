@@ -246,10 +246,8 @@ const file = {
     it("should return books with default pagination and sorting", async () => {
       const result=await getBooks_S({})
       expect(mockFindBooks).toHaveBeenCalledWith(
-         expect.objectContaining({
-        pageSize: 4,
-      }),
         0,
+        4,
         {},
         [{ createdAt: "desc" }, { id: "desc" }]
       )
@@ -276,10 +274,8 @@ const file = {
         });
     
         expect(mockFindBooks).toHaveBeenCalledWith(
-          expect.objectContaining({
-            pageSize: 5,
-          }),
           10,
+          5,
           {},
           [{ createdAt: "desc" }, { id: "desc" }]
         );
@@ -299,10 +295,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {
         OR: [
           {
@@ -367,10 +361,8 @@ const file = {
     );
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {
         categoryId: category.id,
       },
@@ -389,7 +381,11 @@ const file = {
       getBooks_S({
         category: "unknown-category",
       })
-    ).rejects.toThrow(new appError("Category Not Found",400,responseStatus.FAILED));
+    ).rejects.toMatchObject({
+      message: "Category Not Found",
+      statusCode: 404,
+      statusText: responseStatus.FAILED,
+    });
 
     expect(mockGetCategory).toHaveBeenCalledWith(
       "unknown-category"
@@ -418,10 +414,8 @@ const file = {
     };
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       expectedFilter,
       [{ createdAt: "desc" }, { id: "desc" }]
     );
@@ -443,10 +437,8 @@ const file = {
     };
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       expectedFilter,
       [{ createdAt: "desc" }, { id: "desc" }]
     );
@@ -468,10 +460,8 @@ const file = {
     };
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       expectedFilter,
       [{ createdAt: "desc" }, { id: "desc" }]
     );
@@ -491,10 +481,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ price: "asc" }, { id: "asc" }]
     );
@@ -506,10 +494,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ price: "desc" }, { id: "desc" }]
     );
@@ -521,10 +507,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ createdAt: "desc" }, { id: "desc" }]
     );
@@ -539,10 +523,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ createdAt: "asc" }, { id: "asc" }]
     );
@@ -558,10 +540,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ title: "asc" }, { id: "asc" }]
     );
@@ -573,10 +553,8 @@ const file = {
     });
 
     expect(mockFindBooks).toHaveBeenCalledWith(
-      expect.objectContaining({
-        pageSize: 4,
-      }),
       0,
+      4,
       {},
       [{ createdAt: "desc" }, { id: "desc" }]
     );
@@ -714,10 +692,8 @@ const file = {
       };
   
       expect(mockFindBooks).toHaveBeenCalledWith(
-        expect.objectContaining({
-          pageSize: 4,
-        }),
         0,
+        4,
         expectedFilter,
         [{ createdAt: "desc" }, { id: "desc" }]
       );

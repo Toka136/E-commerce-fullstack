@@ -1,26 +1,27 @@
-export declare const getGrossRevenueStats: (startOfCurrentMonth: Date, startOfPreviousMonth: Date, endOfPreviousMonth: Date) => Promise<{
-    grossRevenue: number;
+import { MonthRanges } from "./utils/dateRanges";
+export declare const getGrossRevenueStats: ({ startOfCurrentMonth, startOfPreviousMonth }: MonthRanges) => Promise<{
     growthPercentage: number;
     isPositiveTrend: boolean;
+    grossRevenue: number;
     pendingRevenue: number;
 }>;
-export declare const getCatalogInventoryStats: (startOfCurrentMonth: Date, startOfPreviousMonth: Date, endOfPreviousMonth: Date) => Promise<{
-    totalInventory: number;
+export declare const getCatalogInventoryStats: ({ startOfCurrentMonth, startOfPreviousMonth }: MonthRanges) => Promise<{
     growthPercentage: number;
     isPositiveTrend: boolean;
+    totalInventory: number;
     outOfStockTitles: number;
 }>;
-export declare const getCardsS: () => Promise<{
+export declare const getCardsStats: (now?: Date) => Promise<{
     inventoryStats: {
-        totalInventory: number;
         growthPercentage: number;
         isPositiveTrend: boolean;
+        totalInventory: number;
         outOfStockTitles: number;
     };
     revenueStats: {
-        grossRevenue: number;
         growthPercentage: number;
         isPositiveTrend: boolean;
+        grossRevenue: number;
         pendingRevenue: number;
     };
 }>;

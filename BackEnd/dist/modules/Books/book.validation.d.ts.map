@@ -1,1 +1,1 @@
-{"version":3,"file":"book.validation.d.ts","sourceRoot":"","sources":["../../../src/modules/Books/book.validation.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,CAAC,MAAM,KAAK,CAAA;AACxB,eAAO,MAAM,aAAa;;;;;;;;;iBASxB,CAAA"}
+{"version":3,"file":"book.validation.d.ts","sourceRoot":"","sources":["../../../src/modules/Books/book.validation.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,CAAC,MAAM,KAAK,CAAA;AACxB,eAAO,MAAM,aAAa;;;;;;;;;iBASxB,CAAA;AACF,eAAO,MAAM,gBAAgB;;;;;;;;;;;iBAW3B,CAAA"}

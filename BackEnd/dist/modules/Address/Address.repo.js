@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.thereisDefault = exports.setAddressUnDefault = exports.setAddressDefault = exports.removeDefaultAddress = exports.deleteAddress = exports.updateAddress = exports.getAddress = exports.getAddresses = exports.addAddress = void 0;
+exports.thereisDefault = exports.setAddressUnDefault = exports.makeDefault = exports.deleteAddress = exports.updateAddress = exports.getAddress = exports.getAddresses = exports.addAddress = void 0;
 const prisma_1 = require("../../config/prisma");
 const addAddress = (address) => __awaiter(void 0, void 0, void 0, function* () {
     const newAddress = yield prisma_1.prisma.address.create({
@@ -37,14 +37,14 @@ const deleteAddress = (addressId) => __awaiter(void 0, void 0, void 0, function*
     return yield prisma_1.prisma.address.delete({ where: { id: addressId } });
 });
 exports.deleteAddress = deleteAddress;
-const removeDefaultAddress = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.address.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
+const makeDefault = (userId, addressId) => __awaiter(void 0, void 0, void 0, function* () {
+    const [, updated] = yield prisma_1.prisma.$transaction([
+        prisma_1.prisma.address.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } }),
+        prisma_1.prisma.address.update({ where: { id: addressId }, data: { isDefault: true } }),
+    ]);
+    return updated;
 });
-exports.removeDefaultAddress = removeDefaultAddress;
-const setAddressDefault = (addressId) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.address.update({ where: { id: addressId }, data: { isDefault: true } });
-});
-exports.setAddressDefault = setAddressDefault;
+exports.makeDefault = makeDefault;
 const setAddressUnDefault = (addressId) => __awaiter(void 0, void 0, void 0, function* () {
     return yield prisma_1.prisma.address.update({ where: { id: addressId }, data: { isDefault: false } });
 });

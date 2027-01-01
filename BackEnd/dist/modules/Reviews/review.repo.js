@@ -20,7 +20,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteReview = exports.editReview = exports.getBookReviews = exports.addReview = exports.getReviewById = exports.getReview = void 0;
+exports.deleteReview = exports.editReview = exports.getReviewsCount = exports.getReviews = exports.getBookReviews = exports.addReview = exports.getReviewById = exports.getReview = void 0;
 const prisma_1 = require("../../config/prisma");
 const getReview = (userId, bookId) => __awaiter(void 0, void 0, void 0, function* () {
     return prisma_1.prisma.bookReview.findUnique({
@@ -51,6 +51,25 @@ const getBookReviews = (bookId) => __awaiter(void 0, void 0, void 0, function* (
     });
 });
 exports.getBookReviews = getBookReviews;
+const getReviews = (where, skip, take) => __awaiter(void 0, void 0, void 0, function* () {
+    return yield prisma_1.prisma.bookReview.findMany({
+        where,
+        skip,
+        take,
+        include: {
+            user: { select: { id: true, userName: true, image: true } },
+            book: { select: { id: true, title: true, coverImage: true } },
+        },
+        orderBy: {
+            createdAt: "desc",
+        },
+    });
+});
+exports.getReviews = getReviews;
+const getReviewsCount = (where) => __awaiter(void 0, void 0, void 0, function* () {
+    return yield prisma_1.prisma.bookReview.count({ where });
+});
+exports.getReviewsCount = getReviewsCount;
 const editReview = (reviewData) => __awaiter(void 0, void 0, void 0, function* () {
     const { reviewId } = reviewData, data = __rest(reviewData, ["reviewId"]);
     return yield prisma_1.prisma.bookReview.update({ where: { id: reviewId }, data: data });

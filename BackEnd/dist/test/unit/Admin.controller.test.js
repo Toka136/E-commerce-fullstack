@@ -9,16 +9,20 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.dummyCardsData = void 0;
 const vitest_1 = require("vitest");
-const admin_controller_1 = require("../../modules/Admin/admin.controller");
-const { mockGetCardsS } = vitest_1.vi.hoisted(() => ({
-    mockGetCardsS: vitest_1.vi.fn()
+const { mockGetCardsStats, mockSendSuccess, } = vitest_1.vi.hoisted(() => ({
+    mockGetCardsStats: vitest_1.vi.fn(),
+    mockSendSuccess: vitest_1.vi.fn(),
 }));
 vitest_1.vi.mock("../../modules/Admin/admin.service", () => ({
-    getCardsS: mockGetCardsS
+    getCardsStats: mockGetCardsStats,
 }));
-exports.dummyCardsData = {
+vitest_1.vi.mock("../../modules/Address/utils/requestHelpers", () => ({
+    sendSuccess: mockSendSuccess,
+}));
+const admin_controller_1 = require("../../modules/Admin/admin.controller");
+// Test Data
+const dummyCardsData = {
     inventoryStats: {
         totalInventory: 1420,
         growthPercentage: 8.5,
@@ -32,38 +36,32 @@ exports.dummyCardsData = {
         pendingRevenue: 6320.0,
     },
 };
+// Create mocks
 const createMocks = () => {
     const req = {};
-    const res = {
-        status: vitest_1.vi.fn().mockReturnThis(),
-        json: vitest_1.vi.fn().mockReturnThis(),
-    };
-    const next = vitest_1.vi.fn();
-    return { req, res, next };
+    const res = {};
+    return { req, res };
 };
 (0, vitest_1.beforeEach)(() => {
     vitest_1.vi.clearAllMocks();
+    mockGetCardsStats.mockResolvedValue(dummyCardsData);
 });
-(0, vitest_1.describe)(" get cards", () => {
+// =====================================
+// getCards
+// =====================================
+(0, vitest_1.describe)("getCards", () => {
     (0, vitest_1.it)("should get cards successfully", () => __awaiter(void 0, void 0, void 0, function* () {
-        mockGetCardsS.mockResolvedValue(exports.dummyCardsData);
-        const { req, res, next } = createMocks();
-        yield (0, admin_controller_1.getCards)(req, res, next);
-        (0, vitest_1.expect)(mockGetCardsS).toHaveBeenCalledOnce();
-        (0, vitest_1.expect)(res.status).toHaveBeenCalledWith(200);
-        (0, vitest_1.expect)(res.json).toHaveBeenCalledWith({
-            status: "success",
-            message: "Cards Found Successfully",
-            data: exports.dummyCardsData,
-        });
-        (0, vitest_1.expect)(next).not.toHaveBeenCalled();
+        const { req, res } = createMocks();
+        yield (0, admin_controller_1.getCards)(req, res, vitest_1.vi.fn());
+        (0, vitest_1.expect)(mockGetCardsStats).toHaveBeenCalledOnce();
+        (0, vitest_1.expect)(mockSendSuccess).toHaveBeenCalledWith(res, "Cards Found Successfully", dummyCardsData);
     }));
-    (0, vitest_1.it)("should pass service error to next", () => __awaiter(void 0, void 0, void 0, function* () {
+    (0, vitest_1.it)("should throw error if service fails", () => __awaiter(void 0, void 0, void 0, function* () {
+        const { req, res } = createMocks();
         const error = new Error("Database Error");
-        mockGetCardsS.mockRejectedValue(error);
-        const { req, res, next } = createMocks();
-        yield (0, admin_controller_1.getCards)(req, res, next);
-        (0, vitest_1.expect)(next).toHaveBeenCalledWith(error);
+        mockGetCardsStats.mockRejectedValue(error);
+        yield (0, vitest_1.expect)((0, admin_controller_1.getCards)(req, res, vitest_1.vi.fn())).rejects.toThrow(error);
+        (0, vitest_1.expect)(mockSendSuccess).not.toHaveBeenCalled();
     }));
 });
 //# sourceMappingURL=Admin.controller.test.js.map

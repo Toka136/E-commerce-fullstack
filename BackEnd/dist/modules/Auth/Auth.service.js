@@ -18,23 +18,22 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const responseStatus_1 = require("../../utils/responseStatus");
 const Auth_repo_1 = require("./Auth.repo");
 const bcrypt_1 = __importDefault(require("bcrypt"));
-const cloudinaryconfig_1 = __importDefault(require("../../config/cloudinaryconfig"));
 const createEmail_1 = require("../../utils/createEmail");
 const authUtils_1 = require("./utils/authUtils");
+const imageStorage_1 = require("../../utils/imageStorage");
 const S_register = (data, file) => __awaiter(void 0, void 0, void 0, function* () {
     if (yield (0, Auth_repo_1.findUser)(data.email)) {
         throw new errorClass_1.default("User Already Exists", 400, responseStatus_1.responseStatus.FAILED);
     }
     const password = yield (0, authUtils_1.hashPassword)(data.password);
-    const imageData = file ? yield (0, authUtils_1.uploadUserImage)(file) : undefined;
+    const image = file ? yield (0, imageStorage_1.uploadImage)(file, "users") : undefined;
     try {
-        const newUser = yield (0, Auth_repo_1.R_register)(Object.assign(Object.assign(Object.assign({}, data), { password }), imageData));
+        const newUser = yield (0, Auth_repo_1.R_register)(Object.assign(Object.assign(Object.assign({}, data), { password }), (image && { image: image.url, imagePublicId: image.publicId })));
         yield (0, createEmail_1.createEmail)(newUser.id, newUser.email);
         return { newUser };
     }
     catch (err) {
-        if (imageData)
-            yield cloudinaryconfig_1.default.uploader.destroy(imageData.imagePublicId);
+        yield (0, imageStorage_1.deleteImage)(image === null || image === void 0 ? void 0 : image.publicId);
         throw err;
     }
 });

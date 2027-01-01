@@ -14,9 +14,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.payOrderS = exports.getPaymentDetailsS = void 0;
 const client_1 = require("../../generated/prisma/client");
-const fawaterak_service_1 = require("../../services/fawaterak/fawaterak.service");
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
+const paymentValidation_1 = require("../Orders/helper/paymentValidation");
 const order_repo_1 = require("../Orders/order.repo");
 const Payment_repo_1 = require("./Payment.repo");
 const getPaymentDetailsS = (userId, paymentId) => __awaiter(void 0, void 0, void 0, function* () {
@@ -34,42 +34,20 @@ const getPaymentDetailsS = (userId, paymentId) => __awaiter(void 0, void 0, void
     return payment;
 });
 exports.getPaymentDetailsS = getPaymentDetailsS;
-const payOrderS = (orderId, paymentMethodNumber, userId, provider) => __awaiter(void 0, void 0, void 0, function* () {
-    const order = yield (0, order_repo_1.findOrderById)(orderId);
-    if (!order) {
-        throw new errorClass_1.default("Order Not Found", 404, responseStatus_1.responseStatus.FAILED);
-    }
-    if (order.userId !== userId) {
-        throw new errorClass_1.default("You are not authorized to view this order", 403, responseStatus_1.responseStatus.FAILED);
-    }
-    if (order.paymentMethod !== "ONLINE") {
-        throw new errorClass_1.default("Payment method is not online", 400, responseStatus_1.responseStatus.FAILED);
-    }
-    if (order.paymentStatus === "COMPLETED") {
-        throw new errorClass_1.default("Order is already paid", 400, responseStatus_1.responseStatus.FAILED);
-    }
-    if (order.orderStatus === "CANCELLED") {
-        throw new errorClass_1.default("Order is already cancelled", 400, responseStatus_1.responseStatus.FAILED);
-    }
-    if (order.orderStatus === "DELIVERED") {
-        throw new errorClass_1.default("Order is already delivered", 400, responseStatus_1.responseStatus.FAILED);
-    }
-    const selectedProvider = provider !== null && provider !== void 0 ? provider : "FAWATERAK";
-    if (selectedProvider !== "FAWATERAK") {
-        throw new errorClass_1.default("Unsupported payment provider", 400, responseStatus_1.responseStatus.FAILED);
-    }
+const payOrderS = (provider) => (orderId, paymentMethodNumber, userId) => __awaiter(void 0, void 0, void 0, function* () {
+    const order = yield (0, paymentValidation_1.getPayableOrder)(orderId, userId);
     yield (0, Payment_repo_1.expirePendingPayments)(order.id);
     const existingPayment = yield (0, Payment_repo_1.findActivePendingPayment)(order.id);
     if (existingPayment) {
         const sameMethod = existingPayment.paymentMethod === paymentMethodNumber;
-        const sameProvider = existingPayment.provider === selectedProvider;
+        const sameProvider = existingPayment.provider === provider.name;
         if (sameMethod && sameProvider) {
             return existingPayment;
         }
-        throw new errorClass_1.default("You already have an active payment attempt. Please wait until it expires before trying another payment method.", 409, responseStatus_1.responseStatus.FAILED);
+        (0, paymentValidation_1.fail)("You already have an active payment attempt", 409);
     }
-    const result = yield (0, fawaterak_service_1.payWFawaterak)(order, paymentMethodNumber);
-    const paymentData = Object.assign({ orderId: order.id, amount: order.totalPrice, provider: selectedProvider, paymentMethod: paymentMethodNumber, status: "PENDING" }, result);
+    const result = yield provider.createCharge(order, paymentMethodNumber);
+    const paymentData = Object.assign(Object.assign({}, result), { orderId: order.id, amount: order.totalPrice, provider: provider.name, paymentMethod: paymentMethodNumber, status: "PENDING" });
     try {
         return yield (0, Payment_repo_1.createPayment)(paymentData);
     }

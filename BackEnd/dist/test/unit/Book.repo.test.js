@@ -191,20 +191,19 @@ vitest_1.vi.mock("../../config/prisma", () => ({
         }));
     });
     (0, vitest_1.describe)("findBooks", () => {
-        (0, vitest_1.it)("should find books with filters, sorting and pagination", () => __awaiter(void 0, void 0, void 0, function* () {
+        (0, vitest_1.beforeEach)(() => {
+            vitest_1.vi.clearAllMocks();
+        });
+        (0, vitest_1.it)("should find books based on provided params", () => __awaiter(void 0, void 0, void 0, function* () {
             const mockBooks = [mockCreatedBook];
-            const query = {
-                pageSize: 10,
-                page: 1,
-            };
+            const skip = 10;
+            const take = 5;
             const filter = {
                 categoryId: "1",
             };
-            const sort = {
-                createdAt: "desc",
-            };
+            const sort = [{ createdAt: "desc" }];
             mockBook.findMany.mockResolvedValue(mockBooks);
-            const result = yield (0, book_repo_1.findBooks)(query, 0, filter, sort);
+            const result = yield (0, book_repo_1.findBooks)(skip, take, filter, sort);
             (0, vitest_1.expect)(result).toEqual(mockBooks);
             (0, vitest_1.expect)(mockBook.findMany).toHaveBeenCalledWith({
                 where: filter,
@@ -215,14 +214,20 @@ vitest_1.vi.mock("../../config/prisma", () => ({
                         },
                     },
                 },
+                skip,
+                take,
                 orderBy: sort,
-                skip: 0,
-                take: 10,
             });
         }));
         (0, vitest_1.it)("should return an empty array if no books are found", () => __awaiter(void 0, void 0, void 0, function* () {
             mockBook.findMany.mockResolvedValue([]);
-            const result = yield (0, book_repo_1.findBooks)({ pageSize: 10 }, 0, {}, undefined);
+            const skip = 10;
+            const take = 5;
+            const filter = {
+                categoryId: "1",
+            };
+            const sort = [{ createdAt: "desc" }];
+            const result = yield (0, book_repo_1.findBooks)(skip, take, filter, sort);
             (0, vitest_1.expect)(result).toEqual([]);
         }));
     });

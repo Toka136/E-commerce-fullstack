@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.editReviewSchema = exports.reviewSchema = void 0;
+exports.getReviewsQuerySchema = exports.editReviewSchema = exports.reviewSchema = void 0;
 const z = __importStar(require("zod"));
 exports.reviewSchema = z.object({
     bookId: z.string(),
@@ -44,5 +44,12 @@ exports.editReviewSchema = z.object({
     reviewId: z.string(),
     rating: z.number().optional(),
     review: z.string().optional()
+});
+exports.getReviewsQuerySchema = z.object({
+    bookId: z.string().min(1).optional(),
+    userId: z.string().min(1).optional(),
+    rating: z.coerce.number().int().min(0).max(5).optional(),
+    currentPage: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(10)
 });
 //# sourceMappingURL=review.validation.js.map

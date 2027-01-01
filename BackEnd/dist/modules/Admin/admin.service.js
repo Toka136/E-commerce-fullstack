@@ -9,70 +9,38 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getCardsS = exports.getCatalogInventoryStats = exports.getGrossRevenueStats = void 0;
-const client_1 = require("../../generated/prisma/client");
+exports.getCardsStats = exports.getCatalogInventoryStats = exports.getGrossRevenueStats = void 0;
 const book_repo_1 = require("../Books/book.repo");
 const order_repo_1 = require("../Orders/order.repo");
-const getGrossRevenueStats = (startOfCurrentMonth, startOfPreviousMonth, endOfPreviousMonth) => __awaiter(void 0, void 0, void 0, function* () {
-    const [grossRevenue, currentMonthRevenue, previousMonthRevenue, pendingRevenue] = yield Promise.all([
+const dateRanges_1 = require("./utils/dateRanges");
+const stats_1 = require("./utils/stats");
+const getGrossRevenueStats = (_a) => __awaiter(void 0, [_a], void 0, function* ({ startOfCurrentMonth, startOfPreviousMonth }) {
+    const [gross, current, previous, pending] = yield Promise.all([
         (0, order_repo_1.getRevenue)(),
         (0, order_repo_1.getCurrentMRevenue)(startOfCurrentMonth),
-        (0, order_repo_1.getPrevMRevenue)(startOfPreviousMonth, endOfPreviousMonth),
-        (0, order_repo_1.getPendingRevenue)()
+        (0, order_repo_1.getPrevMRevenue)(startOfPreviousMonth, startOfCurrentMonth),
+        (0, order_repo_1.getPendingRevenue)(),
     ]);
-    const current = new client_1.Prisma.Decimal(currentMonthRevenue);
-    const previous = new client_1.Prisma.Decimal(previousMonthRevenue);
-    let growthRate = new client_1.Prisma.Decimal(0);
-    if (previous.greaterThan(0)) {
-        growthRate = current
-            .minus(previous)
-            .dividedBy(previous)
-            .times(100);
-    }
-    else if (current.greaterThan(0)) {
-        growthRate = new client_1.Prisma.Decimal(100);
-    }
-    return {
-        grossRevenue: Number(grossRevenue),
-        growthPercentage: Number(growthRate.toFixed(1)),
-        isPositiveTrend: growthRate.greaterThanOrEqualTo(0),
-        pendingRevenue: Number(pendingRevenue),
-    };
+    return Object.assign({ grossRevenue: Number(gross), pendingRevenue: Number(pending) }, (0, stats_1.calcGrowth)(Number(current), Number(previous)));
 });
 exports.getGrossRevenueStats = getGrossRevenueStats;
-const getCatalogInventoryStats = (startOfCurrentMonth, startOfPreviousMonth, endOfPreviousMonth) => __awaiter(void 0, void 0, void 0, function* () {
-    const [totalBooks, currentMonthCount, previousMonthCount, outOfStockCount] = yield Promise.all([
+const getCatalogInventoryStats = (_a) => __awaiter(void 0, [_a], void 0, function* ({ startOfCurrentMonth, startOfPreviousMonth }) {
+    const [total, current, previous, outOfStock] = yield Promise.all([
         (0, book_repo_1.booksCount)(),
         (0, book_repo_1.booksCountByDate)(startOfCurrentMonth),
-        (0, book_repo_1.booksCountByDate)(startOfPreviousMonth, endOfPreviousMonth),
-        (0, book_repo_1.booksCountWStock0)()
+        (0, book_repo_1.booksCountByDate)(startOfPreviousMonth, startOfCurrentMonth),
+        (0, book_repo_1.booksCountWStock0)(),
     ]);
-    let growthRate = 0;
-    if (previousMonthCount > 0) {
-        growthRate = ((currentMonthCount - previousMonthCount) / previousMonthCount) * 100;
-    }
-    else if (currentMonthCount > 0) {
-        growthRate = 100;
-    }
-    return {
-        totalInventory: totalBooks,
-        growthPercentage: Number(growthRate.toFixed(1)),
-        isPositiveTrend: growthRate >= 0,
-        outOfStockTitles: outOfStockCount
-    };
+    return Object.assign({ totalInventory: total, outOfStockTitles: outOfStock }, (0, stats_1.calcGrowth)(current, previous));
 });
 exports.getCatalogInventoryStats = getCatalogInventoryStats;
-const getCardsS = () => __awaiter(void 0, void 0, void 0, function* () {
-    const now = new Date();
-    const startOfCurrentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfPreviousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfPreviousMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
-    const inventoryStats = yield (0, exports.getCatalogInventoryStats)(startOfCurrentMonth, startOfPreviousMonth, endOfPreviousMonth);
-    const revenueStats = yield (0, exports.getGrossRevenueStats)(startOfCurrentMonth, startOfPreviousMonth, endOfPreviousMonth);
-    return {
-        inventoryStats,
-        revenueStats
-    };
+const getCardsStats = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (now = new Date()) {
+    const ranges = (0, dateRanges_1.getMonthRanges)(now);
+    const [inventoryStats, revenueStats] = yield Promise.all([
+        (0, exports.getCatalogInventoryStats)(ranges),
+        (0, exports.getGrossRevenueStats)(ranges),
+    ]);
+    return { inventoryStats, revenueStats };
 });
-exports.getCardsS = getCardsS;
+exports.getCardsStats = getCardsStats;
 //# sourceMappingURL=admin.service.js.map

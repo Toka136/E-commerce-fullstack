@@ -11,13 +11,15 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.booksCountWStock0 = exports.booksCountByDate = exports.booksCount = exports.deleteRate = exports.editRate = exports.addRate = exports.getBooksbyCategory = exports.updateStock = exports.findOrderBooks = exports.getBooksCount = exports.findBooks = exports.deleteBook = exports.incrementStock = exports.updateBook = exports.findOnlyBookById = exports.findBookById = exports.insertBook = exports.findBookByName = void 0;
 const prisma_1 = require("../../config/prisma");
+const client_1 = require("../../generated/prisma/client");
 const findBookByName = (title) => __awaiter(void 0, void 0, void 0, function* () {
     return yield prisma_1.prisma.book.findUnique({ where: { title } });
 });
 exports.findBookByName = findBookByName;
 const insertBook = (book) => __awaiter(void 0, void 0, void 0, function* () {
+    let p = new client_1.Prisma.Decimal(book.price);
     return yield prisma_1.prisma.book.create({
-        data: Object.assign(Object.assign({}, book), { rate: {
+        data: Object.assign(Object.assign({}, book), { price: p, rate: {
                 create: {}
             } }),
     });
@@ -35,7 +37,8 @@ const findOnlyBookById = (id_1, ...args_1) => __awaiter(void 0, [id_1, ...args_1
 });
 exports.findOnlyBookById = findOnlyBookById;
 const updateBook = (book, id) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield prisma_1.prisma.book.update({ where: { id }, data: book });
+    let p = new client_1.Prisma.Decimal(book.price);
+    return yield prisma_1.prisma.book.update({ where: { id }, data: Object.assign(Object.assign({}, book), { price: p }) });
 });
 exports.updateBook = updateBook;
 const incrementStock = (bookId_1, quantity_1, ...args_1) => __awaiter(void 0, [bookId_1, quantity_1, ...args_1], void 0, function* (bookId, quantity, tx = prisma_1.prisma) {
@@ -49,7 +52,7 @@ const deleteBook = (id) => __awaiter(void 0, void 0, void 0, function* () {
     return yield prisma_1.prisma.book.delete({ where: { id } });
 });
 exports.deleteBook = deleteBook;
-const findBooks = (query, skip, filter, sort) => __awaiter(void 0, void 0, void 0, function* () {
+const findBooks = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (skip = 0, take = 10, filter, sort) {
     return yield prisma_1.prisma.book.findMany({
         where: filter,
         include: {
@@ -59,9 +62,9 @@ const findBooks = (query, skip, filter, sort) => __awaiter(void 0, void 0, void 
                 }
             },
         },
-        orderBy: sort,
         skip,
-        take: query.pageSize,
+        take,
+        orderBy: sort,
     });
 });
 exports.findBooks = findBooks;

@@ -1,5 +1,4 @@
 import { JwtPayload } from "jsonwebtoken";
-import { ObjectId } from "mongodb";
 export interface UserData {
     userName: string;
     email: string;

@@ -3,9 +3,34 @@ import appError from "../../utils/errorClass"
 import invalidateCache from "../../utils/invalidateCache"
 import { responseStatus } from "../../utils/responseStatus"
 import { GetUserInfo } from "../../utils/userInfo"
+import { Prisma } from "../../generated/prisma/client"
 import { addRate, deleteRate, editRate } from "../Books/book.repo"
-import { addReview, deleteReview, editReview, getBookReviews, getReview, getReviewById } from "./review.repo"
-import { editReviewI, reviewI } from "./review.types"
+import { addReview, deleteReview, editReview, getReview, getReviewById, getReviews, getReviewsCount } from "./review.repo"
+import { editReviewI, getReviewsQueryI, reviewI } from "./review.types"
+
+export const getReviewsS=async(query:getReviewsQueryI)=>{
+    const pageSize=query.pageSize ?? 10
+    const currentPage=query.currentPage ?? 1
+    const skip=(Math.max(currentPage,1)-1)*pageSize
+
+    const where:Prisma.BookReviewWhereInput={}
+    if(query.bookId) where.bookId=query.bookId
+    if(query.userId) where.userId=query.userId
+    if(query.rating!==undefined) where.rating=query.rating
+
+    const [reviews,totalCount]=await Promise.all([
+        getReviews(where,skip,pageSize),
+        getReviewsCount(where),
+    ])
+
+    return {
+        reviews,
+        currentPage,
+        pageSize,
+        totalPage:Math.ceil(totalCount/pageSize),
+        totalCount,
+    }
+}
 
 export const addReviewS=async(userId:string,review:reviewI)=>{
     

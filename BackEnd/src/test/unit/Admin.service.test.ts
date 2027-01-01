@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
 const {
   mockBooksCount,
   mockBooksCountByDate,
@@ -24,7 +23,7 @@ vi.mock("../../modules/Books/book.repo", () => ({
   booksCountWStock0: mockBooksCountWStock0,
 }));
 
-vi.mock("../../modules/Admin/revenu.repo", () => ({
+vi.mock("../../modules/Orders/order.repo", () => ({
   getCurrentMRevenue: mockGetCurrentMRevenue,
   getPendingRevenue: mockGetPendingRevenue,
   getPrevMRevenue: mockGetPrevMRevenue,

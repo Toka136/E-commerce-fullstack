@@ -62,7 +62,6 @@ const createFawaterakTransaction = (payload) => __awaiter(void 0, void 0, void 0
     var _a, _b;
     try {
         const token = yield (0, exports.getFawaterakAccessToken)();
-        console.log("Redirect URLs:", JSON.stringify(payload.redirectionUrls, null, 2));
         const response = yield axios_1.default.post(`${process.env.FAWATERAK_BASE_URL}createTransaction`, payload, {
             headers: {
                 "Content-Type": "application/json",
@@ -97,16 +96,22 @@ function payWFawaterak(order, paymentMethodNumber) {
             intentKey: result.data.intent_key,
             expireDate
         };
-        if ("payment_data" in result.data &&
-            "redirectTo" in result.data.payment_data) {
-            returendData.paymentUrl =
-                result.data.payment_data.redirectTo;
+        if ("payment_data" in result.data) {
+            const paymentData = result.data.payment_data;
+            if ("redirectTo" in paymentData) {
+                returendData.paymentUrl = paymentData.redirectTo;
+            }
+            if ("systemReference" in paymentData) {
+                returendData.systemReference = String(paymentData.systemReference);
+            }
+            if ("isoQr" in paymentData) {
+                returendData.isoQr = paymentData.isoQr;
+            }
+            if ("referenceNumber" in paymentData) {
+                returendData.referenceNumber = String(paymentData.referenceNumber);
+            }
         }
-        if ("payment_data" in result.data &&
-            "systemReference" in result.data.payment_data) {
-            returendData.systemReference = String(result.data.payment_data.systemReference);
-            returendData.isoQr = result.data.payment_data.isoQr;
-        }
+        console.log("result", result);
         return returendData;
     });
 }

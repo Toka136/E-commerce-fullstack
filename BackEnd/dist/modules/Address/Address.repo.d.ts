@@ -1,5 +1,4 @@
 import { addAddressParams, updateAddressParams } from "./Address.types";
-import { Prisma } from "../../generated/prisma/client";
 export declare const addAddress: (address: addAddressParams) => Promise<{
     id: string;
     userId: string;
@@ -75,8 +74,7 @@ export declare const deleteAddress: (addressId: string) => Promise<{
     mobile: string;
     isDefault: boolean;
 }>;
-export declare const removeDefaultAddress: (userId: string) => Promise<Prisma.BatchPayload>;
-export declare const setAddressDefault: (addressId: string) => Promise<{
+export declare const makeDefault: (userId: string, addressId: string) => Promise<{
     id: string;
     userId: string;
     title: string;

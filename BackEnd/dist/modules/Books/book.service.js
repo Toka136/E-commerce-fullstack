@@ -20,48 +20,41 @@ const Category_repo_1 = require("../Categories/Category.repo");
 const review_repo_1 = require("../Reviews/review.repo");
 const redis_1 = __importDefault(require("../../config/redis"));
 const invalidateCache_1 = __importDefault(require("../../utils/invalidateCache"));
-const cloudinaryconfig_1 = __importDefault(require("../../config/cloudinaryconfig"));
-const uploadToCloudinary_1 = require("../../utils/uploadToCloudinary");
 const client_1 = require("../../generated/prisma/client");
+const imageStorage_1 = require("../../utils/imageStorage");
+const getBookUtils_1 = require("./utils/getBookUtils");
 const addBook_S = (body, file) => __awaiter(void 0, void 0, void 0, function* () {
     if (!file) {
         throw new errorClass_1.default("Book Cover Image Is Required", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const { title, author, slug, price, description, stock, pages, } = body;
-    const bookCategory = yield (0, Category_repo_1.getCategory)(slug);
+    const bookCategory = yield (0, Category_repo_1.getCategory)(body.slug);
     if (!bookCategory) {
         throw new errorClass_1.default("Category Not Found", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const oldBook = yield (0, book_repo_1.findBookByName)(title);
-    if (oldBook) {
+    if (yield (0, book_repo_1.findBookByName)(body.title)) {
         throw new errorClass_1.default("Book Already Exists", 400, responseStatus_1.responseStatus.FAILED);
     }
-    const newBook = {
-        title,
-        author,
-        categoryId: bookCategory.id,
-        price: new client_1.Prisma.Decimal(price),
-        description,
-        stock: Number(stock),
-        coverImage: "",
-        pages: Number(pages),
-        imagePublicId: "",
-    };
-    let uploadedImage;
+    const image = yield (0, imageStorage_1.uploadImage)(file, "books");
+    let result;
     try {
-        uploadedImage = yield (0, uploadToCloudinary_1.uploadToCloudinary)(file.buffer, "books");
-        newBook.coverImage = uploadedImage.secure_url;
-        newBook.imagePublicId = uploadedImage.public_id;
-        const result = yield (0, book_repo_1.insertBook)(newBook);
-        yield (0, invalidateCache_1.default)("books:list:");
-        return result;
+        result = yield (0, book_repo_1.insertBook)({
+            title: body.title,
+            author: body.author,
+            categoryId: bookCategory.id,
+            price: new client_1.Prisma.Decimal(body.price),
+            description: body.description,
+            stock: Number(body.stock),
+            pages: Number(body.pages),
+            coverImage: image.url,
+            imagePublicId: image.publicId,
+        });
     }
-    catch (error) {
-        if (uploadedImage === null || uploadedImage === void 0 ? void 0 : uploadedImage.public_id) {
-            yield cloudinaryconfig_1.default.uploader.destroy(uploadedImage.public_id);
-        }
-        throw error;
+    catch (err) {
+        yield (0, imageStorage_1.deleteImage)(image.publicId);
+        throw err;
     }
+    yield (0, invalidateCache_1.default)("books:list:");
+    return result;
 });
 exports.addBook_S = addBook_S;
 const editBook_S = (body, file) => __awaiter(void 0, void 0, void 0, function* () {
@@ -85,40 +78,31 @@ const editBook_S = (body, file) => __awaiter(void 0, void 0, void 0, function* (
         title: book.title,
         author: (_a = body.author) !== null && _a !== void 0 ? _a : book.author,
         categoryId: bookCategory,
-        price: body.price != null
-            ? new client_1.Prisma.Decimal(body.price)
-            : book.price,
+        price: body.price != null ? new client_1.Prisma.Decimal(body.price) : book.price,
         description: (_b = body.description) !== null && _b !== void 0 ? _b : book.description,
-        stock: body.stock != null
-            ? Number(body.stock)
-            : book.stock,
+        stock: body.stock != null ? Number(body.stock) : book.stock,
         coverImage: book.coverImage,
-        pages: body.pages != null
-            ? Number(body.pages)
-            : book.pages,
+        pages: body.pages != null ? Number(body.pages) : book.pages,
         imagePublicId: (_c = book.imagePublicId) !== null && _c !== void 0 ? _c : "",
     };
-    let uploadedImage;
+    const image = file ? yield (0, imageStorage_1.uploadImage)(file, "books") : undefined;
+    if (image) {
+        newBook.coverImage = image.url;
+        newBook.imagePublicId = image.publicId;
+    }
+    let result;
     try {
-        if (file) {
-            uploadedImage = yield (0, uploadToCloudinary_1.uploadToCloudinary)(file.buffer, "books");
-            newBook.coverImage = uploadedImage.secure_url;
-            newBook.imagePublicId = uploadedImage.public_id;
-        }
-        const result = yield (0, book_repo_1.updateBook)(newBook, body.id);
-        if (file && book.imagePublicId) {
-            yield cloudinaryconfig_1.default.uploader.destroy(book.imagePublicId);
-        }
-        yield (0, invalidateCache_1.default)("books:list:");
-        yield (0, invalidateCache_1.default)(`book:${body.id}`);
-        return result;
+        result = yield (0, book_repo_1.updateBook)(newBook, body.id);
     }
-    catch (error) {
-        if (uploadedImage === null || uploadedImage === void 0 ? void 0 : uploadedImage.public_id) {
-            yield cloudinaryconfig_1.default.uploader.destroy(uploadedImage.public_id);
-        }
-        throw error;
+    catch (err) {
+        yield (0, imageStorage_1.deleteImage)(image === null || image === void 0 ? void 0 : image.publicId);
+        throw err;
     }
+    if (image)
+        yield (0, imageStorage_1.deleteImage)(book.imagePublicId);
+    yield (0, invalidateCache_1.default)("books:list:");
+    yield (0, invalidateCache_1.default)(`book:${body.id}`);
+    return result;
 });
 exports.editBook_S = editBook_S;
 const deleteBook_S = (id) => __awaiter(void 0, void 0, void 0, function* () {
@@ -126,12 +110,8 @@ const deleteBook_S = (id) => __awaiter(void 0, void 0, void 0, function* () {
     if (!book) {
         throw new errorClass_1.default("Book Not Found", 400, responseStatus_1.responseStatus.FAILED);
     }
-    // Delete book from database first
     yield (0, book_repo_1.deleteBook)(id);
-    // Delete image from Cloudinary
-    if (book.imagePublicId) {
-        yield cloudinaryconfig_1.default.uploader.destroy(book.imagePublicId);
-    }
+    yield (0, imageStorage_1.deleteImage)(book.imagePublicId);
     yield (0, invalidateCache_1.default)("books:list:");
     yield (0, invalidateCache_1.default)(`book:${id}`);
 });
@@ -155,76 +135,26 @@ const getBook_S = (id) => __awaiter(void 0, void 0, void 0, function* () {
 });
 exports.getBook_S = getBook_S;
 const getBooks_S = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    const pageSize = query.pageSize ? parseInt(String(query.pageSize)) : 4;
-    const currentPage = query.currentPage ? parseInt(String(query.currentPage)) : 1;
-    const skip = (pageSize * (currentPage - 1));
-    const filter = {};
-    if (query.searchText) {
-        const searchText = query.searchText;
-        filter.OR = [{ title: { contains: searchText, mode: "insensitive" } }, { author: { contains: searchText, mode: "insensitive" } }, { description: { contains: searchText, mode: "insensitive" } }];
-    }
-    if (query.category) {
-        const category = yield (0, Category_repo_1.getCategory)(query.category);
-        if (!category) {
-            throw new errorClass_1.default("Category Not Found", 400, responseStatus_1.responseStatus.FAILED);
-        }
-        filter.categoryId = category.id;
-    }
-    if (query.minPrice || query.maxPrice) {
-        filter.price = {};
-        if (query.minPrice) {
-            filter.price.gte = Number(query.minPrice);
-        }
-        if (query.maxPrice) {
-            filter.price.lte = Number(query.maxPrice);
-        }
-    }
-    let sort = [];
-    switch (query.sort) {
-        case "price-asc":
-            sort = [{ price: "asc" }, { id: "asc" }];
-            break;
-        case "price-desc":
-            sort = [{ price: "desc" }, { id: "desc" }];
-            break;
-        case "newest":
-            sort = [{ createdAt: "desc" }, { id: "desc" }];
-            break;
-        case "oldest":
-            sort = [{ createdAt: "asc" }, { id: "asc" }];
-            break;
-        case "title-asc":
-            sort = [{ title: "asc" }, { id: "asc" }];
-            break;
-        default:
-            sort = [{ createdAt: "desc" }, { id: "desc" }];
-    }
-    query.pageSize = pageSize;
-    const cacheKey = `books:list:${currentPage}:${pageSize}:` +
-        `${query.searchText || ""}:` +
-        `${query.category || ""}:` +
-        `${query.minPrice || ""}:` +
-        `${query.maxPrice || ""}:` +
-        `${query.sort || "newest"}`;
-    // Check Redis
+    const { pageSize, currentPage, skip } = (0, getBookUtils_1.parsePagination)(query);
+    const sortKey = query.sort && query.sort in getBookUtils_1.SORTS ? query.sort : getBookUtils_1.DEFAULT_SORT;
+    const cacheKey = (0, getBookUtils_1.buildCacheKey)(query, currentPage, pageSize, sortKey);
     const cached = yield redis_1.default.get(cacheKey);
     if (cached) {
-        return typeof cached === "string"
-            ? JSON.parse(cached)
-            : cached;
+        return typeof cached === "string" ? JSON.parse(cached) : cached;
     }
-    const resultData = yield (0, book_repo_1.findBooks)(query, skip, filter, sort);
-    const totalCount = yield (0, book_repo_1.getBooksCount)(filter);
+    const filter = yield (0, getBookUtils_1.buildBookFilter)(query);
+    const [books, totalCount] = yield Promise.all([
+        (0, book_repo_1.findBooks)(skip, pageSize, filter, getBookUtils_1.SORTS[sortKey]),
+        (0, book_repo_1.getBooksCount)(filter),
+    ]);
     const result = {
-        books: resultData,
-        currentPage: query.currentPage ? parseInt(String(query.currentPage)) : 1,
-        pageSize: query.pageSize ? query.pageSize : 4,
-        totalPage: Math.ceil(totalCount / (query.pageSize ? query.pageSize : 4)),
-        totalCount
+        books,
+        currentPage,
+        pageSize,
+        totalPage: Math.ceil(totalCount / pageSize),
+        totalCount,
     };
-    yield redis_1.default.set(cacheKey, JSON.stringify(result), {
-        ex: 60
-    });
+    yield redis_1.default.set(cacheKey, JSON.stringify(result), { ex: 60 });
     return result;
 });
 exports.getBooks_S = getBooks_S;

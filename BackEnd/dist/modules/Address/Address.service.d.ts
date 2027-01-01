@@ -29,7 +29,7 @@ export declare const getAddressesS: (userId: string) => Promise<{
     mobile: string;
     isDefault: boolean;
 }[]>;
-export declare const getAddressS: (userId: string, addressId: string) => Promise<{
+export declare const getAddressS: (addressId: string) => Promise<{
     id: string;
     userId: string;
     title: string;

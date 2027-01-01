@@ -1,7 +1,26 @@
 import { Request, Response, NextFunction } from "express";
-import { addReviewS, deleteReviewS, editReviewS } from "./review.service";
+import { addReviewS, deleteReviewS, editReviewS, getReviewsS } from "./review.service";
+import { getReviewsQuerySchema } from "./review.validation";
 import appError from "../../utils/errorClass";
 import { responseStatus } from "../../utils/responseStatus";
+export const getReviewsC=async(req:Request,res:Response,next:NextFunction)=>{
+    try{
+        const parsed=getReviewsQuerySchema.safeParse(req.query)
+        if(!parsed.success){
+            const issue=parsed.error.issues[0]
+            const msg=issue ? `${issue.path.join(".")} ${issue.message}`.trim() : "Invalid query parameters"
+            throw new appError(msg,400,responseStatus.ERROR)
+        }
+        const result=await getReviewsS(parsed.data)
+        res.status(200).json({
+            status:"success",
+            message:"Reviews Found Successfully",
+            data:result
+        })
+    }catch(err){
+        next(err)
+    }
+}
 export const addReviewC=async(req:Request,res:Response,next:NextFunction)=>{
     try{
         const accessToken=req.cookies.accessToken

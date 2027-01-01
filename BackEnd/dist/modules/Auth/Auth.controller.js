@@ -17,78 +17,35 @@ const Auth_service_1 = require("./Auth.service");
 const errorClass_1 = __importDefault(require("../../utils/errorClass"));
 const responseStatus_1 = require("../../utils/responseStatus");
 const authCookies_1 = require("./utils/authCookies");
-const C_register = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const user = yield (0, Auth_service_1.S_register)(req.body, req.file);
-        res.status(201).json({
-            status: "success",
-            message: "User Created Successfully",
-            data: user
-        });
-    }
-    catch (err) {
-        next(err);
-    }
+const requestHelpers_1 = require("../Address/utils/requestHelpers");
+const C_register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield (0, Auth_service_1.S_register)(req.body, req.file);
+    (0, requestHelpers_1.sendSuccess)(res, "User Created Successfully", user, 201);
 });
 exports.C_register = C_register;
-const C_login = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const user = yield (0, Auth_service_1.S_login)(req.body);
-        (0, authCookies_1.setAuthCookies)(res, user);
-        res.status(200).json({
-            status: "success",
-            message: "User Logged In Successfully",
-            data: user
-        });
-    }
-    catch (err) {
-        next(err);
-    }
+const C_login = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield (0, Auth_service_1.S_login)(req.body);
+    (0, authCookies_1.setAuthCookies)(res, user);
+    (0, requestHelpers_1.sendSuccess)(res, "User Logged In Successfully", user);
 });
 exports.C_login = C_login;
-const C_logout = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        res.clearCookie("accessToken");
-        res.clearCookie("refreshToken");
-        res.status(200).json({
-            status: "success",
-            message: "User Logged Out Successfully"
-        });
-    }
-    catch (err) {
-        next(err);
-    }
+const C_logout = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken");
+    (0, requestHelpers_1.sendSuccess)(res, "User Logged Out Successfully");
 });
 exports.C_logout = C_logout;
-const C_refreshToken = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const user = yield (0, Auth_service_1.S_refreshToken)(req.cookies.refreshToken);
-        (0, authCookies_1.setAuthCookies)(res, user);
-        res.status(200).json({
-            status: "success",
-            message: "token  refreshed Successfully",
-            data: user
-        });
-    }
-    catch (err) {
-        next(err);
-    }
+const C_refreshToken = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield (0, Auth_service_1.S_refreshToken)(req.cookies.refreshToken);
+    (0, authCookies_1.setAuthCookies)(res, user);
+    (0, requestHelpers_1.sendSuccess)(res, "token  refreshed Successfully", user);
 });
 exports.C_refreshToken = C_refreshToken;
-const C_authMe = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        if (!req.user) {
-            throw new errorClass_1.default("You are not logged in", 401, responseStatus_1.responseStatus.FAILED);
-        }
-        res.status(200).json({
-            status: "success",
-            message: "User Found Successfully",
-            data: req.user
-        });
+const C_authMe = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!req.user) {
+        throw new errorClass_1.default("You are not logged in", 401, responseStatus_1.responseStatus.FAILED);
     }
-    catch (err) {
-        next(err);
-    }
+    (0, requestHelpers_1.sendSuccess)(res, "User Found Successfully", req.user);
 });
 exports.C_authMe = C_authMe;
 //# sourceMappingURL=Auth.controller.js.map

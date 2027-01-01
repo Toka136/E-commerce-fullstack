@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client";
-import { insertBookI, queryI } from "./book.types";
+import { insertBookI } from "./book.types";
 export declare const findBookByName: (title: string) => Promise<{
     id: string;
     imagePublicId: string;
@@ -89,7 +89,7 @@ export declare const deleteBook: (id: string) => Promise<{
     pages: number;
     createdAt: Date;
 }>;
-export declare const findBooks: (query: queryI, skip: number, filter: any, sort?: any) => Promise<({
+export declare const findBooks: (skip: number | undefined, take: number | undefined, filter: Prisma.BookWhereInput, sort: Prisma.BookOrderByWithRelationInput[]) => Promise<({
     category: {
         id: string;
         name: string;

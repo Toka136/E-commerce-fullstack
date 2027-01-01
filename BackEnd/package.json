@@ -4,13 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "dev": "nodemon --exec ts-node src/index.ts",
-  "build": "tsc",
-  "start": "node dist/index.js",
-  "postinstall": "prisma generate",
-  "test": "vitest",
-  "test:run": "vitest run"
-},
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "postinstall": "prisma generate",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -41,13 +41,10 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongodb": "^7.3.0",
-    "mongoose": "^9.7.0",
     "multer": "^2.2.0",
     "nodemailer": "^10.0.10",
     "pg": "^8.23.0",
     "slugify": "^1.6.9",
-    "stripe": "^22.3.2",
     "vitest": "^5.0.5",
     "zod": "^4.4.3"
   }

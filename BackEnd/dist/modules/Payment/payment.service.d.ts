@@ -1,3 +1,4 @@
+import { PaymentProvider } from "./Payment.type";
 export declare const getPaymentDetailsS: (userId: string, paymentId: string) => Promise<{
     order: {
         id: string;
@@ -20,7 +21,7 @@ export declare const getPaymentDetailsS: (userId: string, paymentId: string) => 
     status: import("../../generated/prisma/enums").paymentFawaterakStatus;
     orderId: string;
 }>;
-export declare const payOrderS: (orderId: string, paymentMethodNumber: number, userId: string, provider?: string) => Promise<{
+export declare const payOrderS: (provider: PaymentProvider) => (orderId: string, paymentMethodNumber: number, userId: string) => Promise<{
     id: string;
     createdAt: Date;
     updatedAt: Date;

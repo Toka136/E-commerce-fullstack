@@ -16,6 +16,6 @@ const router = express_1.default.Router();
 router.route("/addReview").post(authenticationMiddleware_1.authenticationMiddleware, userPermission_1.userPermission, (0, Validation_1.validationSchema)(review_validation_1.reviewSchema), (0, Wrapper_1.default)(review_controller_1.addReviewC));
 router.route("/editReview").patch(authenticationMiddleware_1.authenticationMiddleware, reviewPermision_1.reviewPermision, (0, Validation_1.validationSchema)(review_validation_1.editReviewSchema), (0, Wrapper_1.default)(review_controller_1.editReviewC));
 router.route("/deleteReview").delete(authenticationMiddleware_1.authenticationMiddleware, deleteReviewPermision_1.deleteReviewPermision, (0, Validation_1.validationSchema)(review_validation_1.editReviewSchema), (0, Wrapper_1.default)(review_controller_1.deleteReviewC));
-// router.route("/getReviews").get(Wrapper(getReviewsC))
+router.route("/getReviews").get((0, Wrapper_1.default)(review_controller_1.getReviewsC));
 exports.default = router;
 //# sourceMappingURL=review.routes.js.map

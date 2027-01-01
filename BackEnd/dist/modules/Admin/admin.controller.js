@@ -11,18 +11,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCards = void 0;
 const admin_service_1 = require("./admin.service");
+const requestHelpers_1 = require("../Address/utils/requestHelpers");
 const getCards = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const data = yield (0, admin_service_1.getCardsS)();
-        res.status(200).json({
-            status: "success",
-            message: "Cards Found Successfully",
-            data
-        });
-    }
-    catch (err) {
-        next(err);
-    }
+    const data = yield (0, admin_service_1.getCardsStats)();
+    (0, requestHelpers_1.sendSuccess)(res, "Cards Found Successfully", data);
 });
 exports.getCards = getCards;
 //# sourceMappingURL=admin.controller.js.map
